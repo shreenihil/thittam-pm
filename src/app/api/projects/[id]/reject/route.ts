@@ -3,21 +3,35 @@ import { getAuthSession } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { canApproveProject, canApproveProjectFirstStage } from '@/lib/permissions';
 import { emitToDepartment, emitToAdmins, emitToProject, emitToUser } from '@/lib/socket-server';
+import { applyRateLimit } from '@/lib/rateLimit';
+import { SECURITY_HEADERS } from '@/lib/security';
+
+const NON_REJECTABLE_STATUSES = new Set(['REJECTED', 'COMPLETED', 'OVER', 'DECOMMISSIONED']);
 
 export async function POST(req: Request, { params }: { params: { id: string } }) {
   try {
+    const rateLimit = applyRateLimit(req, { maxHits: 30, windowMs: 60 * 1000, keyPrefix: 'projects_reject' });
+    if (!rateLimit.isAllowed) return rateLimit.response!;
+
     const session = await getAuthSession();
-    if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401, headers: SECURITY_HEADERS });
 
     const { id } = params;
-    const { rejectionReason } = await req.json();
+    const { rejectionReason } = await req.json().catch(() => ({}));
 
-    if (!rejectionReason || !rejectionReason.trim()) {
-      return NextResponse.json({ error: 'A rejection reason is required' }, { status: 400 });
+    if (typeof rejectionReason !== 'string' || !rejectionReason.trim()) {
+      return NextResponse.json({ error: 'A rejection reason is required' }, { status: 400, headers: SECURITY_HEADERS });
     }
 
     const project = await db.project.findUnique({ where: { id } });
-    if (!project) return NextResponse.json({ error: 'Project not found' }, { status: 404 });
+    if (!project) return NextResponse.json({ error: 'Project not found' }, { status: 404, headers: SECURITY_HEADERS });
+
+    if (NON_REJECTABLE_STATUSES.has(project.status)) {
+      return NextResponse.json(
+        { error: `Cannot reject a project in status "${project.status}"` },
+        { status: 409, headers: SECURITY_HEADERS }
+      );
+    }
 
     const isHodOrAdmin = canApproveProject(session, project.departmentId);
     let isTeamLeadAllowed = false;

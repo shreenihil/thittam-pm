@@ -24,6 +24,16 @@ export async function POST(req: Request, { params }: { params: { id: string } })
     });
     if (!project) return NextResponse.json({ error: 'Project not found' }, { status: 404 });
 
+    if (['REJECTED', 'COMPLETED', 'OVER', 'DECOMMISSIONED'].includes(project.status)) {
+      return NextResponse.json(
+        { error: `Cannot approve a project in status "${project.status}"` },
+        { status: 409 }
+      );
+    }
+    if (priority !== undefined && !['LOW', 'MEDIUM', 'HIGH', 'URGENT', 'CRITICAL'].includes(String(priority).toUpperCase())) {
+      return NextResponse.json({ error: 'Invalid priority value' }, { status: 400 });
+    }
+
     const now = new Date();
 
     // Stage 1: TEAM_LEAD endorsement
