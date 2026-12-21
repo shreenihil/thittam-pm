@@ -2,6 +2,9 @@ import { NextResponse } from 'next/server';
 import { getAuthSession, hashPassword } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { canManageUsers } from '@/lib/permissions';
+import { SAFE_USER_SELECT } from '@/lib/safeUser';
+import { generateTemporaryPassword, isValidEmail } from '@/lib/security';
+import { applyRateLimit } from '@/lib/rateLimit';
 
 const VALID_ROLES = ['ADMIN', 'HR', 'HOD', 'TEAM_LEAD', 'EMPLOYEE', 'INTERN', 'CONTRACTOR', 'CLIENT', 'VIEWER'];
 const HR_ALLOWED_ROLES = ['EMPLOYEE', 'INTERN', 'CONTRACTOR', 'CLIENT'];
@@ -26,8 +29,36 @@ async function getManagementDepartmentId(): Promise<string> {
 }
 
 export async function GET(req: Request) {
+  const rateLimit = applyRateLimit(req, { maxHits: 120, windowMs: 60 * 1000, keyPrefix: 'users_get' });
+  if (!rateLimit.isAllowed) return rateLimit.response!;
+
   const session = await getAuthSession();
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+
+  // External roles (CLIENT, CONTRACTOR) cannot enumerate the internal staff directory
+  if (session.role === 'CLIENT' || session.role === 'CONTRACTOR') {
+    const selfUser = await db.user.findUnique({
+      where: { id: session.id },
+      select: {
+        ...SAFE_USER_SELECT,
+        department: { select: { name: true } },
+        team: { select: { name: true } },
+      },
+    });
+    return NextResponse.json({
+      users: selfUser
+        ? [
+            {
+              ...selfUser,
+              departmentName: selfUser.department?.name || null,
+              teamName: selfUser.team?.name || null,
+              hasPendingTransfer: false,
+              pendingTransferInfo: null,
+            },
+          ]
+        : [],
+    });
+  }
 
   const { searchParams } = new URL(req.url);
   const roleFilter = searchParams.get('role');
@@ -46,7 +77,7 @@ export async function GET(req: Request) {
   } else if (session.role === 'HOD') {
     whereClause.departmentId = session.departmentId;
   } else {
-    // TEAM_LEAD, EMPLOYEE, INTERN, CONTRACTOR, CLIENT
+    // TEAM_LEAD, EMPLOYEE, INTERN
     whereClause.departmentId = session.departmentId;
   }
 
@@ -61,7 +92,7 @@ export async function GET(req: Request) {
       team: true,
       departmentRequestsForMe: {
         where: { status: 'PENDING' },
-        include: { toDepartment: true, requestedBy: true },
+        include: { toDepartment: true, requestedBy: { select: SAFE_USER_SELECT } },
       },
     },
     orderBy: { name: 'asc' },
@@ -99,6 +130,9 @@ export async function GET(req: Request) {
 
 export async function POST(req: Request) {
   try {
+    const rateLimit = applyRateLimit(req, { maxHits: 30, windowMs: 60 * 1000, keyPrefix: 'users_post' });
+    if (!rateLimit.isAllowed) return rateLimit.response!;
+
     const session = await getAuthSession();
     if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
@@ -155,25 +189,41 @@ export async function POST(req: Request) {
       }
     }
 
-    const existing = await db.user.findUnique({ where: { email: email.toLowerCase().trim() } });
+    const normalizedEmail = typeof email === 'string' ? email.toLowerCase().trim() : '';
+    if (!isValidEmail(normalizedEmail)) {
+      return NextResponse.json({ error: 'A valid email address is required' }, { status: 400 });
+    }
+
+    const existing = await db.user.findUnique({ where: { email: normalizedEmail } });
     if (existing) {
       return NextResponse.json({ error: 'User with this email already exists' }, { status: 400 });
     }
 
-    const defaultPasswordHash = await hashPassword('thittam123');
+    const capacityNum = weeklyCapacityHours !== undefined ? Number(weeklyCapacityHours) : (role === 'VIEWER' || role === 'CLIENT' ? 0 : 40);
+    if (!Number.isFinite(capacityNum) || capacityNum < 0 || capacityNum > 80) {
+      return NextResponse.json({ error: 'weeklyCapacityHours must be between 0 and 80' }, { status: 400 });
+    }
+
+    // Generate cryptographically unique temporary password (never hardcoded)
+    const temporaryPassword =
+      process.env.NODE_ENV !== 'production' && process.env.DEFAULT_TEMP_PASSWORD
+        ? process.env.DEFAULT_TEMP_PASSWORD
+        : generateTemporaryPassword();
+    const defaultPasswordHash = await hashPassword(temporaryPassword);
 
     const newUser = await db.user.create({
       data: {
-        name: name.trim(),
-        email: email.toLowerCase().trim(),
+        name: String(name).trim().slice(0, 120),
+        email: normalizedEmail,
         passwordHash: defaultPasswordHash,
         mustResetPassword: true,
         role,
-        designation: designation ? designation.trim() : null,
+        designation: designation ? String(designation).trim().slice(0, 120) : null,
         departmentId: targetDeptId,
         teamId: targetTeamId,
-        weeklyCapacityHours: Number(weeklyCapacityHours) || (role === 'VIEWER' || role === 'CLIENT' ? 0 : 40),
+        weeklyCapacityHours: capacityNum,
       },
+      select: SAFE_USER_SELECT,
     });
 
     await db.activityLog.create({
@@ -186,7 +236,7 @@ export async function POST(req: Request) {
       },
     });
 
-    return NextResponse.json({ success: true, user: newUser });
+    return NextResponse.json({ success: true, user: newUser, temporaryPassword });
   } catch (error: any) {
     console.error('Create user error:', error);
     return NextResponse.json({ error: error.message || 'Failed to create user' }, { status: 500 });
@@ -195,6 +245,9 @@ export async function POST(req: Request) {
 
 export async function PATCH(req: Request) {
   try {
+    const rateLimit = applyRateLimit(req, { maxHits: 60, windowMs: 60 * 1000, keyPrefix: 'users_patch' });
+    if (!rateLimit.isAllowed) return rateLimit.response!;
+
     const session = await getAuthSession();
     if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
@@ -272,12 +325,27 @@ export async function PATCH(req: Request) {
         updateData.teamId = teamId || null;
       }
     } else if (session.role === 'HOD') {
+      if (['ADMIN', 'HR', 'HOD'].includes(targetUser.role)) {
+        return NextResponse.json({ error: 'Forbidden: HOD cannot modify Admin, HR, or HOD accounts' }, { status: 403 });
+      }
       if (role && ['ADMIN', 'HR', 'HOD'].includes(role)) {
         return NextResponse.json({ error: 'Forbidden: HOD cannot assign Admin, HR, or HOD roles' }, { status: 403 });
       }
-      if (name !== undefined) updateData.name = String(name).trim();
-      if (designation !== undefined) updateData.designation = String(designation).trim();
-      if (weeklyCapacityHours !== undefined) updateData.weeklyCapacityHours = Number(weeklyCapacityHours);
+      if (teamId) {
+        const targetTeam = await db.team.findUnique({ where: { id: teamId }, select: { departmentId: true } });
+        if (!targetTeam || targetTeam.departmentId !== session.departmentId) {
+          return NextResponse.json({ error: 'Forbidden: Team does not belong to your department' }, { status: 403 });
+        }
+      }
+      if (name !== undefined) updateData.name = String(name).trim().slice(0, 120);
+      if (designation !== undefined) updateData.designation = String(designation).trim().slice(0, 120);
+      if (weeklyCapacityHours !== undefined) {
+        const cap = Number(weeklyCapacityHours);
+        if (!Number.isFinite(cap) || cap < 0 || cap > 80) {
+          return NextResponse.json({ error: 'weeklyCapacityHours must be between 0 and 80' }, { status: 400 });
+        }
+        updateData.weeklyCapacityHours = cap;
+      }
       if (isActive !== undefined) updateData.isActive = Boolean(isActive);
       if (role !== undefined && ['EMPLOYEE', 'INTERN', 'TEAM_LEAD'].includes(role)) {
         updateData.role = role;
@@ -290,6 +358,7 @@ export async function PATCH(req: Request) {
     const updatedUser = await db.user.update({
       where: { id: userId },
       data: updateData,
+      select: SAFE_USER_SELECT,
     });
 
     await db.activityLog.create({

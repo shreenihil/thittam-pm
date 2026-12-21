@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { SAFE_USER_SELECT } from '@/lib/safeUser';
 import { getAuthSession } from '@/lib/auth';
 import { db } from '@/lib/db';
 
@@ -153,7 +154,7 @@ export async function POST(req: Request) {
           reason: reason || null,
         },
         include: {
-          employee: true,
+          employee: { select: SAFE_USER_SELECT },
           toDepartment: true,
         },
       });
@@ -209,7 +210,7 @@ export async function PATCH(req: Request) {
           employee: { include: { department: true } },
           fromDepartment: true,
           toDepartment: true,
-          requestedBy: true,
+          requestedBy: { select: SAFE_USER_SELECT },
         },
       });
 

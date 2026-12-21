@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { SAFE_USER_SELECT } from '@/lib/safeUser';
 import { getAuthSession } from '@/lib/auth';
 import { db } from '@/lib/db';
 
@@ -15,7 +16,7 @@ export async function GET() {
     include: {
       departmentRequestsForMe: {
         where: { status: 'PENDING' },
-        include: { toDepartment: true, requestedBy: true },
+        include: { toDepartment: true, requestedBy: { select: SAFE_USER_SELECT } },
       },
     },
     orderBy: { createdAt: 'desc' },

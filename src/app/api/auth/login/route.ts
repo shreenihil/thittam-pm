@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { comparePassword, createServerSession, revokeUserSessions } from '@/lib/auth';
-import { generateCryptographicToken, CSRF_COOKIE_NAME, SECURITY_HEADERS } from '@/lib/security';
+import { generateCryptographicToken, CSRF_COOKIE_NAME, SECURITY_HEADERS, isValidEmail } from '@/lib/security';
 import { applyRateLimit } from '@/lib/rateLimit';
 
 const MAX_FAILED_ATTEMPTS = 5;
@@ -14,14 +14,21 @@ export async function POST(req: Request) {
 
     const { email, password } = await req.json();
 
-    if (!email || !password) {
+    if (!isValidEmail(email) || typeof password !== 'string' || !password) {
       return NextResponse.json(
-        { error: 'Email and password are required' },
+        { error: 'Valid email and password are required' },
         { status: 400, headers: SECURITY_HEADERS }
       );
     }
 
     const normalizedEmail = email.toLowerCase().trim();
+    const emailRateLimit = applyRateLimit(req, {
+      maxHits: 10,
+      windowMs: 60 * 1000,
+      keyPrefix: 'auth_login_email',
+      customIdentifier: normalizedEmail,
+    });
+    if (!emailRateLimit.isAllowed) return emailRateLimit.response!;
     const user = await db.user.findUnique({
       where: { email: normalizedEmail },
       include: { department: true },

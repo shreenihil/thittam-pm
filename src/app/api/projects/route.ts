@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getAuthSession } from '@/lib/auth';
 import { db } from '@/lib/db';
+import { SAFE_USER_SELECT } from '@/lib/safeUser';
 import { applyRateLimit } from '@/lib/rateLimit';
 
 const VALID_PRIORITIES = ['LOW', 'MEDIUM', 'HIGH', 'URGENT'];
@@ -51,11 +52,11 @@ export async function GET(req: Request) {
     include: {
       department: true,
       team: true,
-      createdBy: true,
-      pointOfContact: true,
+      createdBy: { select: SAFE_USER_SELECT },
+      pointOfContact: { select: SAFE_USER_SELECT },
       members: {
         include: {
-          user: true,
+          user: { select: SAFE_USER_SELECT },
         },
       },
       tasks: true,
@@ -191,7 +192,7 @@ export async function POST(req: Request) {
           },
           include: {
             department: true,
-            createdBy: true,
+            createdBy: { select: SAFE_USER_SELECT },
           },
         });
       } catch (err: any) {

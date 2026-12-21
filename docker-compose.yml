@@ -1,31 +1,87 @@
-version: '3.8'
-
 services:
   app:
     build: .
+    restart: unless-stopped
     ports:
-      - "3000:3000"
+      - "${PORT:-3000}:3000"
     environment:
-      - DATABASE_URL=postgresql://thittam:thittampass@postgres:5432/thittam_pm?schema=public
-      - JWT_SECRET=thittam-pm-lan-secret-key-2026-v2-super-secure
+      - NODE_ENV=production
+      - PORT=3000
+      - DATABASE_URL=${DATABASE_URL:?Set DATABASE_URL in .env}
       - UPLOAD_DIR=/data/uploads
+      - ALLOWED_ORIGINS=${ALLOWED_ORIGINS:-http://localhost:3000}
+      - SESSION_INACTIVITY_MS=${SESSION_INACTIVITY_MS:-1800000}
+      - FORCE_HSTS=${FORCE_HSTS:-false}
+      - REDIS_URL=${REDIS_URL:-}
+      - S3_ENDPOINT=${S3_ENDPOINT:-}
+      - S3_BUCKET=${S3_BUCKET:-}
+      - S3_REGION=${S3_REGION:-us-east-1}
+      - S3_ACCESS_KEY_ID=${S3_ACCESS_KEY_ID:-}
+      - S3_SECRET_ACCESS_KEY=${S3_SECRET_ACCESS_KEY:-}
+      - LOG_LEVEL=${LOG_LEVEL:-info}
+      - FEATURE_FLAGS=${FEATURE_FLAGS:-}
     volumes:
       - uploads_data:/data/uploads
     depends_on:
-      - postgres
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
 
   postgres:
     image: postgres:16-alpine
-    restart: always
+    restart: unless-stopped
     environment:
-      POSTGRES_USER: thittam
-      POSTGRES_PASSWORD: thittampass
-      POSTGRES_DB: thittam_pm
+      POSTGRES_USER: ${POSTGRES_USER:-thittam}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-thittam_pm}
     ports:
-      - "5432:5432"
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
     volumes:
       - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-thittam} -d ${POSTGRES_DB:-thittam_pm}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Optional Redis for distributed rate limiting & async queues (start with: docker compose --profile scale up)
+  redis:
+    image: redis:7-alpine
+    profiles: ["scale"]
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "127.0.0.1:6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  # Optional MinIO S3-compatible storage (start with: docker compose --profile scale up)
+  minio:
+    image: minio/minio:latest
+    profiles: ["scale"]
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${S3_ACCESS_KEY_ID:?Set S3_ACCESS_KEY_ID when using scale profile}
+      MINIO_ROOT_PASSWORD: ${S3_SECRET_ACCESS_KEY:?Set S3_SECRET_ACCESS_KEY when using scale profile}
+    ports:
+      - "127.0.0.1:9000:9000"
+      - "127.0.0.1:9001:9001"
+    volumes:
+      - minio_data:/data
 
 volumes:
   pg_data:
   uploads_data:
+  redis_data:
+  minio_data:

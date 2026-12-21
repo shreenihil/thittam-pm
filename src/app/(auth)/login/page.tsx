@@ -43,9 +43,11 @@ export default function LoginPage() {
     }
   };
 
+  const showDemoHint = process.env.NEXT_PUBLIC_SHOW_DEMO_HINT === 'true';
+
   const fillCredentials = (userEmail: string) => {
     setEmail(userEmail);
-    setPassword('thittam123');
+    setPassword('');
     setError('');
   };
 
@@ -124,14 +126,14 @@ export default function LoginPage() {
           </button>
         </form>
 
-        {/* Quick Fill Credentials Widget */}
+        {/* Quick Fill Credentials Widget (opt-in via NEXT_PUBLIC_SHOW_DEMO_HINT=true, never exposes password) */}
+        {showDemoHint && (
         <div className="p-4 bg-white/[0.03] border border-white/5 rounded-xl space-y-2.5">
           <div className="flex items-center justify-between text-[11px]">
             <span className="font-semibold text-gray-300 flex items-center gap-1.5">
               <Sparkles size={12} className="text-[#5e6ad2]" />
-              Quick Demo Accounts (Click to Fill):
+              Quick Demo Accounts (Email Only):
             </span>
-            <span className="text-amber-400 font-mono font-medium">thittam123</span>
           </div>
 
           <div className="grid grid-cols-2 gap-1.5">
@@ -161,6 +163,7 @@ export default function LoginPage() {
             ))}
           </div>
         </div>
+        )}
       </div>
     </div>
   );

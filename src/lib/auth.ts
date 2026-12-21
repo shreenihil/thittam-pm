@@ -3,10 +3,11 @@ import bcrypt from 'bcryptjs';
 import { db } from './db';
 import { UserSession } from './types';
 import { generateCryptographicToken } from './security';
+import { env } from './env';
 
 export const COOKIE_NAME = process.env.NODE_ENV === 'production' ? '__Host-thittam_session' : 'thittam_session';
-export const SESSION_EXPIRY_MS = 1000 * 60 * 60 * 24 * 7; // 7 days total token lifetime
-export const INACTIVITY_TIMEOUT_MS = 30 * 1000; // 30 seconds inactivity / away threshold
+export const SESSION_EXPIRY_MS = env.sessionExpiryMs; // configurable, default 7 days
+export const INACTIVITY_TIMEOUT_MS = env.sessionInactivityMs; // configurable, default 30 minutes
 export const BCRYPT_COST_FACTOR = 12;
 
 export async function hashPassword(password: string): Promise<string> {
@@ -23,7 +24,7 @@ export async function comparePassword(password: string, hash: string): Promise<b
 export async function createServerSession(userId: string): Promise<string> {
   const sessionToken = generateCryptographicToken();
   const now = new Date();
-  const expiresAt = new Date(now.getTime() + SESSION_EXPIRY_MS);
+  const expiresAt = new Date(now.getTime() + env.sessionExpiryMs);
 
   await db.session.create({
     data: {
@@ -47,7 +48,7 @@ export async function createServerSession(userId: string): Promise<string> {
 }
 
 /**
- * Validates session token against database store with 30s inactivity / away timeout
+ * Validates session token against database store with configurable inactivity timeout
  */
 export async function getAuthSession(): Promise<UserSession | null> {
   const cookieStore = cookies();
@@ -67,25 +68,21 @@ export async function getAuthSession(): Promise<UserSession | null> {
 
   const now = new Date();
 
-  // Check if session overall token expired
   if (now > dbSession.expiresAt) {
     await db.session.delete({ where: { id: dbSession.id } }).catch(() => {});
     cookieStore.delete(COOKIE_NAME);
     return null;
   }
 
-  // Check 30s inactivity / tab close / away timeout
   const inactivityMs = now.getTime() - dbSession.lastActiveAt.getTime();
-  if (inactivityMs > INACTIVITY_TIMEOUT_MS) {
+  if (inactivityMs > env.sessionInactivityMs) {
     await db.session.delete({ where: { id: dbSession.id } }).catch(() => {});
     cookieStore.delete(COOKIE_NAME);
     return null;
   }
 
-  // Check if user is active
   if (!dbSession.user || !dbSession.user.isActive) return null;
 
-  // Check if user account is locked out
   if (dbSession.user.lockoutUntil && dbSession.user.lockoutUntil > now) {
     return null;
   }
@@ -131,4 +128,5 @@ export async function clearSessionCookie() {
   if (token) {
     await db.session.delete({ where: { sessionToken: token } }).catch(() => {});
   }
+  cookieStore.delete(COOKIE_NAME);
 }

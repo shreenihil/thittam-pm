@@ -92,24 +92,35 @@ export async function canApproveProjectFirstStage(
   projectCreatorId: string
 ): Promise<boolean> {
   if (session.role === 'ADMIN') return true;
-  if (session.role === 'HOD') return true;
+  const creator = await db.user.findUnique({
+    where: { id: projectCreatorId },
+    select: { departmentId: true, teamId: true },
+  });
+  if (!creator) return false;
+
+  if (session.role === 'HOD') {
+    return Boolean(session.departmentId && creator.departmentId === session.departmentId);
+  }
   if (session.role === 'TEAM_LEAD') {
     if (!session.teamId) return false;
-    const creator = await db.user.findUnique({ where: { id: projectCreatorId } });
-    return creator?.teamId === session.teamId;
+    return creator.teamId === session.teamId;
   }
 
-  // Check active delegations
+  // Check active delegations strictly scoped to creator's team/department
   const delegation = await db.approvalDelegation.findFirst({
     where: {
       delegateId: session.id,
       isActive: true,
-      delegator: { role: 'TEAM_LEAD' },
+      delegator: {
+        role: 'TEAM_LEAD',
+        teamId: creator.teamId || '__none__',
+      },
       OR: [
         { endDate: null },
         { endDate: { gte: new Date() } },
       ],
     },
+    select: { id: true },
   });
 
   return !!delegation;

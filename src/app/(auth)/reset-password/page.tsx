@@ -25,8 +25,8 @@ export default function ResetPasswordPage() {
       return;
     }
 
-    if (newPassword === 'thittam123') {
-      setError('You cannot reuse the default password "thittam123"');
+    if (newPassword.length < 10) {
+      setError('Password must be at least 10 characters long');
       return;
     }
 
@@ -63,7 +63,7 @@ export default function ResetPasswordPage() {
           </div>
           <h1 className="text-xl font-bold text-gray-100 tracking-tight">Set Your New Password</h1>
           <p className="text-xs text-gray-400">
-            For security, your default password <code className="text-amber-300">thittam123</code> must be updated on your first login.
+            For security, your temporary password must be updated on your first login.
           </p>
         </div>
 

@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { SAFE_USER_SELECT } from '@/lib/safeUser';
 import { getAuthSession } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { checkProjectAccess } from '@/lib/permissions';
@@ -26,7 +27,7 @@ export async function GET(req: Request) {
   const tasks = await db.task.findMany({
     where: whereClause,
     include: {
-      assignee: true,
+      assignee: { select: SAFE_USER_SELECT },
       project: true,
       labels: { include: { label: true } },
       subtasks: { orderBy: { order: 'asc' } },
@@ -157,7 +158,7 @@ export async function POST(req: Request) {
             estimatedHours: estimatedHours ? Number(estimatedHours) : null,
           },
           include: {
-            assignee: true,
+            assignee: { select: SAFE_USER_SELECT },
           },
         });
       } catch (err: any) {

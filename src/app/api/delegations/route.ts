@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { SAFE_USER_SELECT } from '@/lib/safeUser';
 import { getAuthSession } from '@/lib/auth';
 import { db } from '@/lib/db';
 
@@ -56,7 +57,7 @@ export async function POST(req: Request) {
         isActive: true,
       },
       include: {
-        delegate: true,
+        delegate: { select: SAFE_USER_SELECT },
       },
     });
 

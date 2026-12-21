@@ -359,7 +359,7 @@ export default function UsersPage() {
             <span>
               {activeTab === 'unassigned'
                 ? 'HODs can view unassigned employees or interns below and request Admin approval to claim them for their department.'
-                : 'All new user accounts start with default password thittam123 and are strictly forced to set a new password on first login.'}
+                : 'All new user accounts receive a unique temporary password and are strictly forced to set a new password on first login.'}
             </span>
           </div>
         </div>
@@ -596,7 +596,7 @@ export default function UsersPage() {
               )}
 
               <div className="p-3 bg-white/5 border border-white/10 rounded text-[11px] text-gray-400">
-                Default password will be set to <code className="text-amber-300 font-bold">thittam123</code>. The user will be forced to change password on first login.
+                A unique temporary password will be generated on creation. The user will be forced to change it on first login.
               </div>
 
               <div className="flex justify-end gap-2 pt-2">

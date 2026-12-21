@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { SAFE_USER_SELECT } from '@/lib/safeUser';
 import { getAuthSession } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { checkProjectAccess, canDeleteProject } from '@/lib/permissions';
@@ -23,8 +24,8 @@ export async function GET(req: Request, { params }: { params: { id: string } }) 
     include: {
       department: true,
       team: true,
-      createdBy: true,
-      pointOfContact: true,
+      createdBy: { select: SAFE_USER_SELECT },
+      pointOfContact: { select: SAFE_USER_SELECT },
       milestones: {
         orderBy: { dueDate: 'asc' },
       },
@@ -33,12 +34,12 @@ export async function GET(req: Request, { params }: { params: { id: string } }) 
       },
       members: {
         include: {
-          user: true,
+          user: { select: SAFE_USER_SELECT },
         },
       },
       tasks: {
         include: {
-          assignee: true,
+          assignee: { select: SAFE_USER_SELECT },
           labels: { include: { label: true } },
           subtasks: { orderBy: { order: 'asc' } },
           blockedBy: {
@@ -51,28 +52,28 @@ export async function GET(req: Request, { params }: { params: { id: string } }) 
       },
       timelineEntries: {
         include: {
-          user: true,
+          user: { select: SAFE_USER_SELECT },
           task: true,
         },
         orderBy: { entryDate: 'desc' },
       },
       supportRequests: {
         include: {
-          requestedBy: true,
-          targetUser: true,
+          requestedBy: { select: SAFE_USER_SELECT },
+          targetUser: { select: SAFE_USER_SELECT },
           targetDepartment: true,
         },
         orderBy: { createdAt: 'desc' },
       },
       comments: {
         include: {
-          author: true,
+          author: { select: SAFE_USER_SELECT },
         },
         orderBy: { createdAt: 'asc' },
       },
       attachments: {
         include: {
-          uploadedBy: true,
+          uploadedBy: { select: SAFE_USER_SELECT },
         },
         orderBy: { createdAt: 'desc' },
       },

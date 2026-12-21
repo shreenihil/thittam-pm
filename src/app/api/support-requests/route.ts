@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { SAFE_USER_SELECT } from '@/lib/safeUser';
 import { getAuthSession } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { canCreateSupportRequest } from '@/lib/permissions';
@@ -13,9 +14,9 @@ export async function GET(req: Request) {
     where: { requestedById: session.id },
     include: {
       project: true,
-      requestedBy: true,
+      requestedBy: { select: SAFE_USER_SELECT },
       targetDepartment: true,
-      targetUser: true,
+      targetUser: { select: SAFE_USER_SELECT },
     },
     orderBy: { createdAt: 'desc' },
   });
@@ -28,9 +29,9 @@ export async function GET(req: Request) {
     },
     include: {
       project: true,
-      requestedBy: true,
+      requestedBy: { select: SAFE_USER_SELECT },
       targetDepartment: true,
-      targetUser: true,
+      targetUser: { select: SAFE_USER_SELECT },
     },
     orderBy: { createdAt: 'desc' },
   });
@@ -46,9 +47,9 @@ export async function GET(req: Request) {
       where: teamWhere,
       include: {
         project: true,
-        requestedBy: true,
+        requestedBy: { select: SAFE_USER_SELECT },
         targetDepartment: true,
-        targetUser: true,
+        targetUser: { select: SAFE_USER_SELECT },
       },
       orderBy: { createdAt: 'desc' },
     });
@@ -65,9 +66,9 @@ export async function GET(req: Request) {
       where: hodDeptWhere,
       include: {
         project: true,
-        requestedBy: true,
+        requestedBy: { select: SAFE_USER_SELECT },
         targetDepartment: true,
-        targetUser: true,
+        targetUser: { select: SAFE_USER_SELECT },
       },
       orderBy: { createdAt: 'desc' },
     });
@@ -80,9 +81,9 @@ export async function GET(req: Request) {
       where: { status: 'ESCALATED_TO_ADMIN' },
       include: {
         project: true,
-        requestedBy: true,
+        requestedBy: { select: SAFE_USER_SELECT },
         targetDepartment: true,
-        targetUser: true,
+        targetUser: { select: SAFE_USER_SELECT },
       },
       orderBy: { createdAt: 'desc' },
     });
@@ -181,9 +182,9 @@ export async function POST(req: Request) {
       },
       include: {
         project: true,
-        requestedBy: true,
+        requestedBy: { select: SAFE_USER_SELECT },
         targetDepartment: true,
-        targetUser: true,
+        targetUser: { select: SAFE_USER_SELECT },
       },
     });
 
@@ -262,7 +263,7 @@ export async function PATCH(req: Request) {
 
     const supportReq = await db.supportRequest.findUnique({
       where: { id: requestId },
-      include: { project: true, targetDepartment: true, requestedBy: true },
+      include: { project: true, targetDepartment: true, requestedBy: { select: SAFE_USER_SELECT } },
     });
 
     if (!supportReq) return NextResponse.json({ error: 'Support request not found' }, { status: 404 });

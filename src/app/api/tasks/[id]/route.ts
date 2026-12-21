@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { SAFE_USER_SELECT } from '@/lib/safeUser';
 import { getAuthSession } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { checkProjectAccess } from '@/lib/permissions';
@@ -16,11 +17,11 @@ export async function GET(req: Request, { params }: { params: { id: string } }) 
     where: { id },
     include: {
       project: true,
-      assignee: true,
+      assignee: { select: SAFE_USER_SELECT },
       labels: { include: { label: true } },
       subtasks: { orderBy: { order: 'asc' } },
-      comments: { include: { author: true }, orderBy: { createdAt: 'asc' } },
-      attachments: { include: { uploadedBy: true }, orderBy: { createdAt: 'desc' } },
+      comments: { include: { author: { select: SAFE_USER_SELECT } }, orderBy: { createdAt: 'asc' } },
+      attachments: { include: { uploadedBy: { select: SAFE_USER_SELECT } }, orderBy: { createdAt: 'desc' } },
       blockedBy: { include: { dependsOnTask: true } },
     },
   });
@@ -57,7 +58,7 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
       where: { id },
       include: {
         project: true,
-        assignee: true,
+        assignee: { select: SAFE_USER_SELECT },
         labels: true,
       },
     });
@@ -179,7 +180,7 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
         version: { increment: 1 },
       },
       include: {
-        assignee: true,
+        assignee: { select: SAFE_USER_SELECT },
         project: true,
         labels: { include: { label: true } },
       },

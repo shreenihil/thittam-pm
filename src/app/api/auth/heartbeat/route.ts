@@ -1,11 +1,14 @@
 import { NextResponse } from 'next/server';
-import { getAuthSession } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { cookies } from 'next/headers';
-import { COOKIE_NAME } from '@/lib/auth';
+import { COOKIE_NAME, INACTIVITY_TIMEOUT_MS } from '@/lib/auth';
 import { SECURITY_HEADERS } from '@/lib/security';
+import { applyRateLimit } from '@/lib/rateLimit';
 
-export async function POST() {
+export async function POST(req: Request) {
+  const rateLimit = applyRateLimit(req, { maxHits: 120, windowMs: 60 * 1000, keyPrefix: 'auth_heartbeat' });
+  if (!rateLimit.isAllowed) return rateLimit.response!;
+
   const cookieStore = cookies();
   const token = cookieStore.get(COOKIE_NAME)?.value;
 
@@ -22,16 +25,19 @@ export async function POST() {
   }
 
   const now = new Date();
-  const inactivityMs = now.getTime() - dbSession.lastActiveAt.getTime();
+  if (now > dbSession.expiresAt) {
+    await db.session.delete({ where: { id: dbSession.id } }).catch(() => {});
+    cookieStore.delete(COOKIE_NAME);
+    return NextResponse.json({ error: 'Session expired' }, { status: 401, headers: SECURITY_HEADERS });
+  }
 
-  // If already inactive for > 30s before this ping arrived, reject and revoke
-  if (inactivityMs > 30 * 1000) {
+  const inactivityMs = now.getTime() - dbSession.lastActiveAt.getTime();
+  if (inactivityMs > INACTIVITY_TIMEOUT_MS) {
     await db.session.delete({ where: { id: dbSession.id } }).catch(() => {});
     cookieStore.delete(COOKIE_NAME);
     return NextResponse.json({ error: 'Session timed out due to inactivity' }, { status: 401, headers: SECURITY_HEADERS });
   }
 
-  // Update lastActiveAt
   await db.session.update({
     where: { id: dbSession.id },
     data: { lastActiveAt: now },
