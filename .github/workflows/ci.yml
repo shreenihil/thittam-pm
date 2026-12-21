@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main, hardening]
+    branches: [main, hardening, 'feat/**']
   pull_request:
     branches: [main]
 
@@ -15,7 +15,6 @@ jobs:
     runs-on: ubuntu-latest
     env:
       DATABASE_URL: "file:./ci.db"
-      NODE_ENV: test
     steps:
       - uses: actions/checkout@v4
 
@@ -34,18 +33,17 @@ jobs:
           npm run db:seed
 
       - name: TypeScript typecheck
-        run: npx tsc --noEmit
+        run: npm run typecheck
 
       - name: ESLint
         run: npm run lint
 
-      - name: Security & RBAC test suite
-        run: npx tsx scripts/test_security_suite.ts
-
-      - name: Department guardrails test suite
-        run: node --import tsx/esm scripts/verify_built_in_departments.ts
+      - name: Test suites
+        run: npm run test
 
       - name: Production build
+        env:
+          NODE_ENV: production
         run: npm run build
 
       - name: Scan for hardcoded production secrets
