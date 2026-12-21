@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Lock, Mail, AlertCircle, Sparkles, KeyRound } from 'lucide-react';
 import { TrialEntryButton } from '@/components/trial/TrialEntryButton';
+import { RegistrationModeLink } from '@/components/auth/RegistrationModeLink';
 
 export default function LoginPage() {
   const [email, setEmail] = useState('');
@@ -126,6 +127,8 @@ export default function LoginPage() {
             )}
           </button>
         </form>
+
+        <RegistrationModeLink />
 
         <TrialEntryButton />
 
