@@ -1,9 +1,12 @@
+import { applyRateLimit } from "@/lib/rateLimit";
 import { NextResponse } from 'next/server';
 import { getAuthSession } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { canViewWorkload } from '@/lib/permissions';
 
-export async function GET() {
+export async function GET(req: Request) {
+  const _rl = applyRateLimit(req, { maxHits: 120, windowMs: 60 * 1000, keyPrefix: "workload_get" });
+  if (!_rl.isAllowed) return _rl.response!;
   const session = await getAuthSession();
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 

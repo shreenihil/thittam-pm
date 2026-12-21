@@ -1,9 +1,12 @@
+import { applyRateLimit } from "@/lib/rateLimit";
 import { NextResponse } from 'next/server';
 import { getAuthSession } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { checkProjectAccess } from '@/lib/permissions';
 
 export async function POST(req: Request, { params }: { params: { id: string } }) {
+  const _rl = applyRateLimit(req, { maxHits: 60, windowMs: 60 * 1000, keyPrefix: "tasks__id__dependencies_post" });
+  if (!_rl.isAllowed) return _rl.response!;
   try {
     const session = await getAuthSession();
     if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
@@ -39,6 +42,8 @@ export async function POST(req: Request, { params }: { params: { id: string } })
 }
 
 export async function DELETE(req: Request, { params }: { params: { id: string } }) {
+  const _rl = applyRateLimit(req, { maxHits: 60, windowMs: 60 * 1000, keyPrefix: "tasks__id__dependencies_delete" });
+  if (!_rl.isAllowed) return _rl.response!;
   try {
     const session = await getAuthSession();
     if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });

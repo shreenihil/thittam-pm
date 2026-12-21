@@ -1,9 +1,12 @@
+import { applyRateLimit } from "@/lib/rateLimit";
 import { NextResponse } from 'next/server';
 import { SAFE_USER_SELECT } from '@/lib/safeUser';
 import { getAuthSession } from '@/lib/auth';
 import { db } from '@/lib/db';
 
-export async function GET() {
+export async function GET(req: Request) {
+  const _rl = applyRateLimit(req, { maxHits: 120, windowMs: 60 * 1000, keyPrefix: "departments_requests_get" });
+  if (!_rl.isAllowed) return _rl.response!;
   const session = await getAuthSession();
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
@@ -31,6 +34,8 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
+  const _rl = applyRateLimit(req, { maxHits: 60, windowMs: 60 * 1000, keyPrefix: "departments_requests_post" });
+  if (!_rl.isAllowed) return _rl.response!;
   try {
     const session = await getAuthSession();
     if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
@@ -191,6 +196,8 @@ export async function POST(req: Request) {
 }
 
 export async function PATCH(req: Request) {
+  const _rl = applyRateLimit(req, { maxHits: 60, windowMs: 60 * 1000, keyPrefix: "departments_requests_patch" });
+  if (!_rl.isAllowed) return _rl.response!;
   try {
     const session = await getAuthSession();
     if (!session || session.role !== 'ADMIN') {

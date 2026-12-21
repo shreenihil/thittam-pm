@@ -1,8 +1,11 @@
+import { applyRateLimit } from "@/lib/rateLimit";
 import { NextResponse } from 'next/server';
 import { getAuthSession } from '@/lib/auth';
 import { db } from '@/lib/db';
 
-export async function GET() {
+export async function GET(req: Request) {
+  const _rl = applyRateLimit(req, { maxHits: 120, windowMs: 60 * 1000, keyPrefix: "notifications_preferences_get" });
+  if (!_rl.isAllowed) return _rl.response!;
   const session = await getAuthSession();
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
@@ -23,6 +26,8 @@ export async function GET() {
 }
 
 export async function PATCH(req: Request) {
+  const _rl = applyRateLimit(req, { maxHits: 60, windowMs: 60 * 1000, keyPrefix: "notifications_preferences_patch" });
+  if (!_rl.isAllowed) return _rl.response!;
   try {
     const session = await getAuthSession();
     if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });

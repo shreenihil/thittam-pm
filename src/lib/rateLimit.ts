@@ -1,11 +1,13 @@
 import { NextResponse } from 'next/server';
 import { SECURITY_HEADERS } from './security';
+import { redisIncrWithExpiry } from './redis';
 
 interface RateLimitRecord {
   count: number;
   resetTime: number;
 }
 
+const MAX_TRACKER_KEYS = 10_000;
 const tracker = new Map<string, RateLimitRecord>();
 
 // Cleanup stale entries every 2 minutes
@@ -20,9 +22,6 @@ if (typeof setInterval !== 'undefined') {
   }, 2 * 60 * 1000).unref?.();
 }
 
-/**
- * Extracts client IP safely from request headers
- */
 export function getClientIp(req: Request): string {
   const forwardedFor = req.headers.get('x-forwarded-for');
   if (forwardedFor) {
@@ -35,10 +34,7 @@ export function getClientIp(req: Request): string {
 }
 
 /**
- * In-Memory Sliding Window Rate Limiter Helper
- * @param identifier IP or userId
- * @param maxHits Maximum allowed requests within window
- * @param windowMs Window duration in milliseconds
+ * Bounded in-memory rate limiter (prevents memory-exhaustion DoS under high-cardinality IP attacks).
  */
 export function checkRateLimit(
   identifier: string,
@@ -49,8 +45,15 @@ export function checkRateLimit(
   const record = tracker.get(identifier);
 
   if (!record || now > record.resetTime) {
+    // Evict oldest key when tracker hits upper bound
+    if (tracker.size >= MAX_TRACKER_KEYS && !tracker.has(identifier)) {
+      const oldestKey = tracker.keys().next().value;
+      if (oldestKey !== undefined) {
+        tracker.delete(oldestKey);
+      }
+    }
     tracker.set(identifier, { count: 1, resetTime: now + windowMs });
-    return { isAllowed: true, remaining: maxHits - 1, resetTime: now + windowMs };
+    return { isAllowed: true, remaining: Math.max(0, maxHits - 1), resetTime: now + windowMs };
   }
 
   if (record.count >= maxHits) {
@@ -58,12 +61,31 @@ export function checkRateLimit(
   }
 
   record.count += 1;
-  return { isAllowed: true, remaining: maxHits - record.count, resetTime: record.resetTime };
+  return { isAllowed: true, remaining: Math.max(0, maxHits - record.count), resetTime: record.resetTime };
 }
 
 /**
- * Higher-level rate limit guard for Next.js route handlers
+ * Distributed-ready async rate limit check: uses Redis when REDIS_URL is configured,
+ * falling back transparently to bounded in-memory tracking.
  */
+export async function checkRateLimitAsync(
+  identifier: string,
+  maxHits: number = 60,
+  windowMs: number = 60 * 1000
+): Promise<{ isAllowed: boolean; remaining: number; resetTime: number }> {
+  const windowSec = Math.max(1, Math.ceil(windowMs / 1000));
+  const redisCount = await redisIncrWithExpiry(`rl:${identifier}`, windowSec);
+  if (redisCount !== null) {
+    const resetTime = Date.now() + windowMs;
+    return {
+      isAllowed: redisCount <= maxHits,
+      remaining: Math.max(0, maxHits - redisCount),
+      resetTime,
+    };
+  }
+  return checkRateLimit(identifier, maxHits, windowMs);
+}
+
 export function applyRateLimit(
   req: Request,
   options: {
@@ -100,13 +122,14 @@ export function applyRateLimit(
         error: 'Too many requests. Please slow down.',
         retryAfterSeconds: retryAfterSec,
       },
-      {
-        status: 429,
-        headers,
-      }
+      { status: 429, headers }
     );
     return { isAllowed: false, response, headers };
   }
 
   return { isAllowed: true, headers };
+}
+
+export function resetRateLimitStoreForTests() {
+  tracker.clear();
 }
