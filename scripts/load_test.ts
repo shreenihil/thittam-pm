@@ -1,6 +1,6 @@
 /**
  * Lightweight concurrent HTTP load test harness for Thittam PM.
- * Usage: node --import tsx/esm scripts/load_test.ts [baseUrl] [concurrency] [totalRequests]
+ * Usage: npx tsx scripts/load_test.ts [baseUrl] [concurrency] [totalRequests]
  */
 
 const baseUrl = process.argv[2] || 'http://127.0.0.1:3000';

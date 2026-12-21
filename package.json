@@ -10,13 +10,13 @@
     "typecheck": "tsc --noEmit",
     "test": "npm run test:security && npm run test:departments",
     "test:security": "npx tsx scripts/test_security_suite.ts",
-    "test:departments": "node --import tsx/esm scripts/verify_built_in_departments.ts",
+    "test:departments": "npx tsx scripts/verify_built_in_departments.ts",
     "db:push": "prisma db push",
     "db:seed": "prisma db seed",
     "postinstall": "prisma generate"
   },
   "prisma": {
-    "seed": "node --import tsx/esm prisma/seed.ts"
+    "seed": "npx tsx prisma/seed.ts"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.1.0",
