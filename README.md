@@ -59,6 +59,48 @@
 - **Department transfers** — Request and approve user transfers between departments
 - **Workload view** — Visualize team member capacity and task distribution
 
+---
+
+## 🔐 Registration & Self-Hosting
+
+Thittam PM includes a secure, configurable registration flow tailored for self-hosted and bring-your-own-backend (BYOB) deployments:
+
+### Registration Modes (default: `invite-only`)
+Set via `REGISTRATION_MODE` in `.env` or live inside **Admin → Registration** (`/admin/registration`):
+- **`invite-only`** — Requires a valid single-use 256-bit CSPRNG invite token (stored only as SHA-256 hash, 24h expiry, consumed atomically).
+- **`allowlist`** — Restricts signup to `ALLOWED_EMAIL_DOMAINS` or `ALLOWED_EMAIL_ADDRESSES` (strict normalization, homoglyph rejection, `+alias` policy).
+- **`open`** — Public signup with optional manual approval queue (`REGISTRATION_REQUIRE_APPROVAL=true`).
+
+### First-Run Owner Setup & Local-Only Mode
+- **Owner Setup Wizard (`/setup`):** When zero users exist, `/signup` routes to `/setup` to atomically create the root `ADMIN` account. Once any user exists, `POST /api/auth/setup` permanently returns `403`.
+- **Local-Only Vault (`/signup?mode=local`):** Creates an offline browser profile encrypted with WebCrypto **AES-256-GCM + PBKDF2-SHA256 (310k iterations)** with zero network calls.
+
+### Key Environment Variables
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `REGISTRATION_MODE` | `invite-only` | `invite-only`, `allowlist`, or `open` |
+| `ALLOWED_EMAIL_DOMAINS` | *(empty)* | Comma-separated allowlisted domains |
+| `ALLOWED_EMAIL_ADDRESSES` | *(empty)* | Comma-separated exact allowlisted emails |
+| `REGISTRATION_REQUIRE_APPROVAL` | `false` | Require admin approval in `open` mode |
+| `ALLOW_PLUS_ALIAS` | `true` | Allow or reject `user+tag@domain.com` |
+| `ENABLE_HIBP_CHECK` | `false` | Optional HIBP k-anonymity breached-password check |
+| `CAPTCHA_PROVIDER` / `CAPTCHA_SITE_KEY` / `CAPTCHA_SECRET_KEY` | *(empty)* | Optional `turnstile` or `hcaptcha` |
+| `SMTP_HOST` / `SMTP_PORT` / `SMTP_USER` / `SMTP_PASS` / `SMTP_FROM` | *(empty)* | Email delivery (logs link in dev only if unset) |
+| `AUTH_BACKEND_ADAPTER` | `prisma` | `prisma`, `supabase`, `firebase`, `custom-rest`, `custom-graphql` |
+
+### Connecting Your Own Backend
+Implement the contract in [`docs/openapi-registration.yaml`](docs/openapi-registration.yaml) or run the zero-dependency reference server:
+```bash
+node docs/reference-backend-server.js
+AUTH_BACKEND_ADAPTER=custom-rest CUSTOM_AUTH_API_URL=http://127.0.0.1:4100 npm run dev
+```
+
+### Security Guarantees
+- Passwords hashed with bcrypt cost 12, minimum 12 chars (no composition theater), strength meter.
+- Anti-enumeration responses and timing floors on `/api/auth/register` and `/api/auth/resend-verification`.
+- Mass-assignment protection (new self-registered accounts always receive the lowest role `VIEWER`).
+- Append-only SHA-256 hash-chained `AuthAuditLog` verified inside **Admin → Registration**.
+
 ### People Support System
 - **Support requests** — Employees can raise support requests (HR, Admin, or department-specific)
 - **Escalation pipeline** — Requests route through Team Lead → HOD → Admin based on type
