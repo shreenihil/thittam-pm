@@ -7,6 +7,10 @@
     "build": "next build",
     "start": "NODE_ENV=production node server.js",
     "lint": "next lint",
+    "typecheck": "tsc --noEmit",
+    "test": "npm run test:security && npm run test:departments",
+    "test:security": "npx tsx scripts/test_security_suite.ts",
+    "test:departments": "node --import tsx/esm scripts/verify_built_in_departments.ts",
     "db:push": "prisma db push",
     "db:seed": "prisma db seed",
     "postinstall": "prisma generate"

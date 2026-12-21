@@ -40,7 +40,7 @@ jobs:
         run: npm run lint
 
       - name: Security & RBAC test suite
-        run: node --import tsx/esm scripts/test_security_suite.ts
+        run: npx tsx scripts/test_security_suite.ts
 
       - name: Department guardrails test suite
         run: node --import tsx/esm scripts/verify_built_in_departments.ts
