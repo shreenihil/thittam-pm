@@ -72,6 +72,9 @@ export const env = {
   get defaultLocale() {
     return process.env.DEFAULT_LOCALE?.trim() || 'en';
   },
+  get enableTrialMode() {
+    return process.env.ENABLE_TRIAL_MODE === 'true';
+  },
 };
 
 export function validateEnvironment(): { valid: boolean; warnings: string[] } {
