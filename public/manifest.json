@@ -1,0 +1,12 @@
+{
+  "name": "Thittam PM",
+  "short_name": "Thittam",
+  "description": "Enterprise multi-department project management platform",
+  "start_url": "/dashboard",
+  "display": "standalone",
+  "background_color": "#0b0c0e",
+  "theme_color": "#0b0c0e",
+  "orientation": "any",
+  "categories": ["productivity", "business"],
+  "lang": "en"
+}
