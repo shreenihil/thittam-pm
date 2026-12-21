@@ -56,7 +56,13 @@ model User {
 
   failedLoginAttempts Int       @default(0)
   lockoutUntil        DateTime?
+  emailVerified       Boolean   @default(true)
+  approvalStatus      String    @default("APPROVED") // "APPROVED" | "PENDING" | "REJECTED"
+  termsAcceptedAt     DateTime?
+  privacyAcceptedAt   DateTime?
+  registrationMethod  String    @default("ADMIN_CREATED") // "OWNER_SETUP" | "INVITE" | "ALLOWLIST" | "OPEN" | "ADMIN_CREATED"
   sessions            Session[]
+  emailVerificationTokens EmailVerificationToken[]
 
   teamsLed                Team[]                  @relation("TeamLeadUser")
   projectsCreated         Project[]               @relation("CreatedBy")
@@ -430,4 +436,62 @@ model ActivityLog {
 
   @@index([createdAt])
   @@index([entityType, entityId])
+}
+
+model InviteToken {
+  id           String    @id @default(cuid())
+  tokenHash    String    @unique
+  email        String
+  role         String    @default("VIEWER") // Assigned server-side by admin; never client-supplied on consume
+  departmentId String?
+  createdById  String
+  expiresAt    DateTime
+  consumedAt   DateTime?
+  revokedAt    DateTime?
+  createdAt    DateTime  @default(now())
+
+  @@index([email])
+  @@index([expiresAt])
+}
+
+model EmailVerificationToken {
+  id         String    @id @default(cuid())
+  tokenHash  String    @unique
+  userId     String
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt  DateTime
+  consumedAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model WorkspaceSetting {
+  id                    String   @id @default("default")
+  registrationMode      String   @default("invite-only") // "invite-only" | "allowlist" | "open"
+  allowlistDomains      String   @default("[]") // JSON array of lowercase domains
+  allowlistEmails       String   @default("[]") // JSON array of normalized exact emails
+  requireManualApproval Boolean  @default(false)
+  allowPlusAlias        Boolean  @default(true)
+  disposableBlocklist   String   @default("[]") // JSON array of extra blocked domains
+  termsVersion          String   @default("2026-01")
+  privacyVersion        String   @default("2026-01")
+  updatedAt             DateTime @updatedAt
+}
+
+model AuthAuditLog {
+  id          String   @id @default(cuid())
+  seq         Int      @unique
+  action      String   // "owner_setup" | "signup" | "invite_created" | "invite_revoked" | "invite_consumed" | "email_verified" | "user_approved" | "user_rejected" | "settings_updated"
+  actorEmail  String
+  targetEmail String?
+  ipAddress   String?
+  meta        String?  // JSON string (never secrets/tokens/passwords)
+  prevHash    String
+  hash        String   @unique
+  createdAt   DateTime @default(now())
+
+  @@index([action])
+  @@index([createdAt])
 }

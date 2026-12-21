@@ -90,6 +90,20 @@ export async function POST(req: Request) {
       );
     }
 
+    // Enforce email verification & manual approval only AFTER password check to prevent enumeration
+    if (!user.emailVerified) {
+      return NextResponse.json(
+        { error: 'Please verify your email address before signing in.', code: 'EMAIL_NOT_VERIFIED' },
+        { status: 403, headers: SECURITY_HEADERS }
+      );
+    }
+    if (user.approvalStatus && user.approvalStatus !== 'APPROVED') {
+      return NextResponse.json(
+        { error: 'Your account is pending administrator approval.', code: 'PENDING_APPROVAL' },
+        { status: 403, headers: SECURITY_HEADERS }
+      );
+    }
+
     // Reset failed login attempts & lockout
     await db.user.update({
       where: { id: user.id },
