@@ -101,6 +101,24 @@ AUTH_BACKEND_ADAPTER=custom-rest CUSTOM_AUTH_API_URL=http://127.0.0.1:4100 npm r
 - Mass-assignment protection (new self-registered accounts always receive the lowest role `VIEWER`).
 - Append-only SHA-256 hash-chained `AuthAuditLog` verified inside **Admin → Registration**.
 
+---
+
+## 🌐 Compatibility & Self-Hosting Devices
+
+- **Viewports:** 320px reflow floor, phones (360–440px, portrait & landscape), foldables (cover & unfolded `horizontal-viewport-segments: 2`), tablets & split-screen (600–1024px), laptops/desktops (1280–1920px), ultrawide/TV (2560–3840px capped cleanly).
+- **Browsers:** Chrome, Edge, Firefox, Safari 15+ (macOS/iOS/iPadOS), Samsung Internet, Opera, Android WebView (targets set via `browserslist` in `package.json`). Smartwatches and feature phones are out of scope.
+- **Accessibility & Input:** Pointer/Touch/Keyboard sensors on Kanban with non-drag **"Move to…"** menu, `16px` mobile inputs (prevents iOS zoom), `≥44px` coarse-pointer tap targets, `prefers-reduced-motion`, `prefers-contrast`, `forced-colors`, print styles, `<noscript>` fallback, and IME composition guards.
+- **Offline & Real-Time:** App-shell PWA (`manifest.json`, `sw.js` — never caches `/api/`), offline banner, safe storage/clipboard fallbacks, and Socket.IO WebSocket → HTTP long-polling fallback with `visibilitychange`/`online` resume.
+
+### Low-Resource & Multi-Arch Hosting
+- **Minimum:** 512 MB RAM / 1 vCPU (SQLite + local disk); recommended 2 GB RAM / 2 vCPU for PostgreSQL + Redis.
+- **Multi-arch Docker (`linux/amd64` + `linux/arm64`):** Works on Windows, macOS (incl. Apple Silicon), Linux, Raspberry Pi, and cloud VPS via `.github/workflows/docker-multiarch.yml`:
+  ```bash
+  docker buildx build --platform linux/amd64,linux/arm64 -t thittam-pm:latest .
+  ```
+- **LAN / HTTP Access:** Set `ALLOWED_ORIGINS=http://<LAN_IP>:3000` in `.env`. Note: on non-HTTPS LAN origins, browsers restrict Service Workers, WebAuthn/passkeys, and `navigator.clipboard` (Thittam automatically degrades clipboard copy and skips SW registration). Use HTTPS via Caddy/Nginx/Cloudflare Tunnel for full PWA features.
+- **Testing:** Run `npx tsx scripts/test_compat_suite.ts` (unit checks) and `node scripts/playwright_compat_matrix.mjs` (viewport matrix when Playwright browsers are installed).
+
 ### People Support System
 - **Support requests** — Employees can raise support requests (HR, Admin, or department-specific)
 - **Escalation pipeline** — Requests route through Team Lead → HOD → Admin based on type
