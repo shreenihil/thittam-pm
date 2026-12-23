@@ -27,7 +27,7 @@ export const SegmentedControl: React.FC<SegmentedControlProps> = ({
             onClick={() => onChange(opt.id)}
             className={`inline-flex items-center gap-1.5 px-3 py-1 text-xs font-medium rounded transition-all ${
               isActive
-                ? 'bg-[#5e6ad2] text-white shadow-sm'
+                ? 'bg-accent text-white shadow-sm'
                 : 'text-gray-400 hover:text-gray-200 hover:bg-white/5'
             }`}
           >

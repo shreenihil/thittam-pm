@@ -23,7 +23,7 @@ export const TrialChecklist: React.FC<TrialChecklistProps> = ({ role, completedI
       <button
         type="button"
         onClick={() => setDismissed(false)}
-        className="fixed bottom-4 right-4 z-30 inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-[#151822] hover:bg-[#1c2030] border border-[#5e6ad2]/40 text-indigo-200 text-xs font-semibold shadow-card-elevated"
+        className="fixed bottom-4 right-4 z-30 inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-[#151822] hover:bg-[#1c2030] border border-accent/40 text-indigo-200 text-xs font-semibold shadow-card-elevated"
       >
         <RotateCcw size={12} />
         Replay Checklist ({doneCount}/{items.length})
@@ -32,8 +32,8 @@ export const TrialChecklist: React.FC<TrialChecklistProps> = ({ role, completedI
   }
 
   return (
-    <aside className="fixed bottom-4 right-4 z-30 w-72 glass-panel border border-[#5e6ad2]/30 rounded-2xl shadow-card-elevated overflow-hidden">
-      <div className="px-3.5 py-2.5 bg-[#5e6ad2]/15 border-b border-white/10 flex items-center justify-between gap-2">
+    <aside className="fixed bottom-4 right-4 z-30 w-72 glass-panel border border-accent/30 rounded-2xl shadow-card-elevated overflow-hidden">
+      <div className="px-3.5 py-2.5 bg-accent/15 border-b border-white/10 flex items-center justify-between gap-2">
         <div className="flex items-center gap-1.5 text-xs font-bold text-white">
           <Sparkles size={13} className="text-indigo-300" />
           Try These Features

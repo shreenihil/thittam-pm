@@ -110,7 +110,7 @@ export const MilestonesPanel: React.FC<MilestonesPanelProps> = ({
         {canManage && !isAdding && (
           <button
             onClick={() => setIsAdding(true)}
-            className="px-2.5 py-1 text-xs font-medium text-[#5e6ad2] bg-[#5e6ad2]/10 hover:bg-[#5e6ad2]/20 border border-[#5e6ad2]/20 rounded-lg flex items-center gap-1.5 transition-colors"
+            className="px-2.5 py-1 text-xs font-medium text-accent bg-accent/10 hover:bg-accent/20 border border-accent/20 rounded-lg flex items-center gap-1.5 transition-colors"
           >
             <Plus size={13} /> Add Milestone
           </button>
@@ -136,7 +136,7 @@ export const MilestonesPanel: React.FC<MilestonesPanelProps> = ({
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="e.g. M2: User Acceptance Testing Sign-off"
-              className="w-full bg-[#101114] hairline-border text-gray-100 px-3 py-1.5 rounded focus:outline-none focus:border-[#5e6ad2]"
+              className="w-full bg-[#101114] hairline-border text-gray-100 px-3 py-1.5 rounded focus:outline-none focus:border-accent"
             />
           </div>
 
@@ -148,7 +148,7 @@ export const MilestonesPanel: React.FC<MilestonesPanelProps> = ({
                 required
                 value={dueDate}
                 onChange={(e) => setDueDate(e.target.value)}
-                className="w-full bg-[#101114] hairline-border text-gray-100 px-3 py-1.5 rounded focus:outline-none focus:border-[#5e6ad2]"
+                className="w-full bg-[#101114] hairline-border text-gray-100 px-3 py-1.5 rounded focus:outline-none focus:border-accent"
               />
             </div>
             <div>
@@ -158,7 +158,7 @@ export const MilestonesPanel: React.FC<MilestonesPanelProps> = ({
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="Scope note..."
-                className="w-full bg-[#101114] hairline-border text-gray-100 px-3 py-1.5 rounded focus:outline-none focus:border-[#5e6ad2]"
+                className="w-full bg-[#101114] hairline-border text-gray-100 px-3 py-1.5 rounded focus:outline-none focus:border-accent"
               />
             </div>
           </div>
@@ -174,7 +174,7 @@ export const MilestonesPanel: React.FC<MilestonesPanelProps> = ({
             <button
               type="submit"
               disabled={isSubmitting}
-              className="px-3 py-1 bg-[#5e6ad2] text-white rounded font-medium text-xs disabled:opacity-50"
+              className="px-3 py-1 bg-accent text-white rounded font-medium text-xs disabled:opacity-50"
             >
               {isSubmitting ? 'Saving...' : 'Save Milestone'}
             </button>

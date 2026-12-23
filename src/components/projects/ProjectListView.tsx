@@ -266,9 +266,9 @@ export const ProjectListView: React.FC<ProjectListViewProps> = ({
 
       {/* Floating Bulk Action Bar */}
       {canBulkManage && selectedIds.length > 0 && (
-        <div className="bg-[#181a20] hairline-border border-[#5e6ad2]/40 rounded-xl p-3 shadow-2xl flex items-center justify-between gap-4 animate-in fade-in slide-in-from-top-2 duration-150 text-xs">
+        <div className="bg-[#181a20] hairline-border border-accent/40 rounded-xl p-3 shadow-2xl flex items-center justify-between gap-4 animate-in fade-in slide-in-from-top-2 duration-150 text-xs">
           <div className="flex items-center gap-2 text-gray-200 font-medium">
-            <Layers size={16} className="text-[#5e6ad2]" />
+            <Layers size={16} className="text-accent" />
             <span>Bulk Actions for <strong>{selectedIds.length}</strong> Projects</span>
           </div>
 
@@ -309,7 +309,7 @@ export const ProjectListView: React.FC<ProjectListViewProps> = ({
               <button
                 onClick={() => handleApplyBulkStatus()}
                 disabled={isSubmittingBulk}
-                className="px-3 py-1.5 bg-[#5e6ad2] hover:bg-[#4e5ac0] text-white rounded font-medium disabled:opacity-50 transition-colors"
+                className="px-3 py-1.5 bg-accent hover:bg-accent-hover text-white rounded font-medium disabled:opacity-50 transition-colors"
               >
                 Apply
               </button>
@@ -338,7 +338,7 @@ export const ProjectListView: React.FC<ProjectListViewProps> = ({
                     className="text-gray-400 hover:text-white transition-colors"
                   >
                     {selectedIds.length === sortedProjects.length && sortedProjects.length > 0 ? (
-                      <CheckSquare size={14} className="text-[#5e6ad2]" />
+                      <CheckSquare size={14} className="text-accent" />
                     ) : (
                       <Square size={14} />
                     )}
@@ -395,7 +395,7 @@ export const ProjectListView: React.FC<ProjectListViewProps> = ({
                 <tr
                   key={p.id}
                   className={`hover:bg-white/[0.02] transition-colors group ${
-                    isSelected ? 'bg-[#5e6ad2]/5' : ''
+                    isSelected ? 'bg-accent/5' : ''
                   }`}
                 >
                   {canBulkManage && (
@@ -405,14 +405,14 @@ export const ProjectListView: React.FC<ProjectListViewProps> = ({
                         className="text-gray-400 hover:text-white transition-colors"
                       >
                         {isSelected ? (
-                          <CheckSquare size={14} className="text-[#5e6ad2]" />
+                          <CheckSquare size={14} className="text-accent" />
                         ) : (
                           <Square size={14} />
                         )}
                       </button>
                     </td>
                   )}
-                  <td className="py-3 px-4 font-mono font-semibold text-[#5e6ad2]">
+                  <td className="py-3 px-4 font-mono font-semibold text-accent">
                     <Link href={`/projects/${p.id}`} className="hover:underline">
                       {p.projectNumber}
                     </Link>
@@ -421,7 +421,7 @@ export const ProjectListView: React.FC<ProjectListViewProps> = ({
                     <div className="flex flex-col gap-1">
                       <Link
                         href={`/projects/${p.id}`}
-                        className="font-medium text-gray-100 hover:text-[#5e6ad2] block"
+                        className="font-medium text-gray-100 hover:text-accent block"
                       >
                         {p.title}
                       </Link>
@@ -519,7 +519,7 @@ export const ProjectListView: React.FC<ProjectListViewProps> = ({
 
                       <Link
                         href={`/projects/${p.id}`}
-                        className="px-2.5 py-1 text-xs bg-white/5 hover:bg-[#5e6ad2] text-gray-200 hover:text-white rounded transition-colors"
+                        className="px-2.5 py-1 text-xs bg-white/5 hover:bg-accent text-gray-200 hover:text-white rounded transition-colors"
                       >
                         View
                       </Link>

@@ -123,7 +123,7 @@ export default function WorkloadPage() {
                         <td className="py-3 px-4 font-mono font-semibold text-gray-200">
                           {w.activeTasksCount} active tasks
                         </td>
-                        <td className="py-3 px-4 font-mono text-[#5e6ad2] font-bold">
+                        <td className="py-3 px-4 font-mono text-accent font-bold">
                           {w.totalEstimatedHours} hrs
                         </td>
                         <td className="py-3 px-4 font-mono text-gray-400">

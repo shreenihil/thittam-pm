@@ -55,7 +55,7 @@ function KanbanCard({ project, onMove }: { project: any; onMove?: (id: string, s
       className="perf-cv-auto p-3.5 bg-[#101114] hairline-border hover:border-gray-600 rounded-lg shadow-sm cursor-grab active:cursor-grabbing transition-colors space-y-2.5 group touch-pan-y"
     >
       <div className="flex items-center justify-between">
-        <span className="font-mono text-xs font-semibold text-[#5e6ad2]">
+        <span className="font-mono text-xs font-semibold text-accent">
           {project.projectNumber}
         </span>
         <div className="flex items-center gap-1.5">
@@ -76,7 +76,7 @@ function KanbanCard({ project, onMove }: { project: any; onMove?: (id: string, s
 
       <Link
         href={`/projects/${project.id}`}
-        className="font-medium text-xs text-gray-100 hover:text-[#5e6ad2] block line-clamp-2"
+        className="font-medium text-xs text-gray-100 hover:text-accent block line-clamp-2"
       >
         {project.title}
       </Link>
@@ -109,7 +109,7 @@ function KanbanCard({ project, onMove }: { project: any; onMove?: (id: string, s
                 onMove(project.id, e.target.value);
               }
             }}
-            className="w-full bg-[#0b0c0e] border border-white/10 rounded-md px-2 py-1 text-[11px] text-gray-300 focus:outline-none focus:border-[#5e6ad2]"
+            className="w-full bg-[#0b0c0e] border border-white/10 rounded-md px-2 py-1 text-[11px] text-gray-300 focus:outline-none focus:border-accent"
           >
             {COLUMNS.map((c) => (
               <option key={c.id} value={c.id}>Move to: {c.label}</option>

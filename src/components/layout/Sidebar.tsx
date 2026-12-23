@@ -97,7 +97,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           {/* Workspace Title */}
           <div className="h-14 px-4 hairline-b flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <div className="w-7 h-7 rounded-lg bg-[#5e6ad2] flex items-center justify-center text-white font-bold text-xs shadow-md">
+              <div className="w-7 h-7 rounded-lg bg-accent flex items-center justify-center text-white font-bold text-xs shadow-md">
                 TH
               </div>
               <div className="flex flex-col">
@@ -135,10 +135,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
               className="w-full flex items-center justify-between px-3 py-2 text-xs text-gray-400 bg-[#101114] hairline-border hover:border-white/20 rounded-lg transition-all group"
             >
               <span className="flex items-center gap-2 group-hover:text-gray-200">
-                <Search size={14} className="text-gray-500 group-hover:text-[#5e6ad2]" />
+                <Search size={14} className="text-gray-500 group-hover:text-accent" />
                 Search...
               </span>
-              <kbd className="px-1.5 py-0.5 text-[10px] bg-white/5 border border-white/10 rounded font-mono text-gray-400 group-hover:border-[#5e6ad2]/40 group-hover:text-[#5e6ad2] transition-colors">
+              <kbd className="px-1.5 py-0.5 text-[10px] bg-white/5 border border-white/10 rounded font-mono text-gray-400 group-hover:border-accent/40 group-hover:text-accent transition-colors">
                 {shortcutLabel}
               </kbd>
             </button>
@@ -154,7 +154,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   href={item.href}
                   className={`flex items-center justify-between px-3 py-2 text-xs font-medium rounded-lg transition-all ${
                     isActive
-                      ? 'bg-[#5e6ad2]/20 text-white border-l-2 border-[#5e6ad2] font-semibold'
+                      ? 'bg-accent/20 text-white border-l-2 border-accent font-semibold'
                       : 'text-gray-400 hover:text-gray-100 hover:bg-white/5'
                   }`}
                 >

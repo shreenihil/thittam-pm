@@ -176,7 +176,7 @@ export default function ApprovalQueuePage() {
                   <div className="flex items-start justify-between">
                     <div className="space-y-1">
                       <div className="flex items-center gap-2">
-                        <span className="font-mono text-xs font-semibold text-[#5e6ad2]">
+                        <span className="font-mono text-xs font-semibold text-accent">
                           {p.projectNumber}
                         </span>
                         <h3 className="text-sm font-semibold text-gray-100">{p.title}</h3>
@@ -218,14 +218,14 @@ export default function ApprovalQueuePage() {
                       {isTeamLead ? (
                         <button
                           onClick={() => setEndorseProjectId(p.id)}
-                          className="px-3 py-1.5 bg-[#5e6ad2] hover:bg-[#4e5ac0] text-white text-xs font-medium rounded-lg transition-colors flex items-center gap-1.5 shadow-sm"
+                          className="px-3 py-1.5 bg-accent hover:bg-accent-hover text-white text-xs font-medium rounded-lg transition-colors flex items-center gap-1.5 shadow-sm"
                         >
                           <UserCheck size={14} /> Endorse to HOD
                         </button>
                       ) : (
                         <button
                           onClick={() => openApproveModal(p)}
-                          className="px-3 py-1.5 bg-[#5e6ad2] hover:bg-[#4e5ac0] text-white text-xs font-medium rounded-lg transition-colors flex items-center gap-1.5 shadow-sm"
+                          className="px-3 py-1.5 bg-accent hover:bg-accent-hover text-white text-xs font-medium rounded-lg transition-colors flex items-center gap-1.5 shadow-sm"
                         >
                           <CheckCircle2 size={14} /> Approve & Assign
                         </button>
@@ -282,7 +282,7 @@ export default function ApprovalQueuePage() {
                   value={endorseNote}
                   onChange={(e) => setEndorseNote(e.target.value)}
                   placeholder="e.g. Scope reviewed with team member. Ready for HOD sign-off."
-                  className="w-full bg-[#0c0d0f] hairline-border text-gray-100 px-3 py-2 rounded focus:outline-none focus:border-[#5e6ad2]"
+                  className="w-full bg-[#0c0d0f] hairline-border text-gray-100 px-3 py-2 rounded focus:outline-none focus:border-accent"
                 />
               </div>
 
@@ -297,7 +297,7 @@ export default function ApprovalQueuePage() {
                 <button
                   type="submit"
                   disabled={isSubmittingEndorse}
-                  className="px-4 py-1.5 bg-[#5e6ad2] hover:bg-[#4e5ac0] text-white rounded font-medium disabled:opacity-50"
+                  className="px-4 py-1.5 bg-accent hover:bg-accent-hover text-white rounded font-medium disabled:opacity-50"
                 >
                   {isSubmittingEndorse ? 'Endorsing...' : 'Endorse to HOD'}
                 </button>
@@ -323,7 +323,7 @@ export default function ApprovalQueuePage() {
                   required
                   value={leadUserId}
                   onChange={(e) => setLeadUserId(e.target.value)}
-                  className="w-full bg-[#0c0d0f] hairline-border text-gray-100 px-3 py-2 rounded focus:outline-none focus:border-[#5e6ad2]"
+                  className="w-full bg-[#0c0d0f] hairline-border text-gray-100 px-3 py-2 rounded focus:outline-none focus:border-accent"
                 >
                   <option value="">Select Project Lead...</option>
                   {deptUsers.map((u) => (
@@ -339,7 +339,7 @@ export default function ApprovalQueuePage() {
                 <select
                   value={approvalPriority}
                   onChange={(e) => setApprovalPriority(e.target.value)}
-                  className="w-full bg-[#0c0d0f] hairline-border text-gray-100 px-3 py-2 rounded focus:outline-none focus:border-[#5e6ad2]"
+                  className="w-full bg-[#0c0d0f] hairline-border text-gray-100 px-3 py-2 rounded focus:outline-none focus:border-accent"
                 >
                   <option value="LOW">Low</option>
                   <option value="MEDIUM">Medium</option>
@@ -355,7 +355,7 @@ export default function ApprovalQueuePage() {
                   value={approvalNote}
                   onChange={(e) => setApprovalNote(e.target.value)}
                   placeholder="e.g. High priority Q4 deliverable..."
-                  className="w-full bg-[#0c0d0f] hairline-border text-gray-100 px-3 py-2 rounded focus:outline-none focus:border-[#5e6ad2]"
+                  className="w-full bg-[#0c0d0f] hairline-border text-gray-100 px-3 py-2 rounded focus:outline-none focus:border-accent"
                 />
               </div>
 
@@ -369,7 +369,7 @@ export default function ApprovalQueuePage() {
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-1.5 bg-[#5e6ad2] hover:bg-[#4e5ac0] text-white rounded font-medium"
+                  className="px-4 py-1.5 bg-accent hover:bg-accent-hover text-white rounded font-medium"
                 >
                   Approve Ticket Now
                 </button>

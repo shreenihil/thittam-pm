@@ -16,7 +16,7 @@ interface TagBadgeProps {
 
 export const TagBadge: React.FC<TagBadgeProps> = ({ label, name, color, onRemove, size = 'sm' }) => {
   const tagName = name || label?.name || '';
-  const tagColor = color || label?.color || '#5e6ad2';
+  const tagColor = color || label?.color || 'var(--action-primary)';
 
   return (
     <span

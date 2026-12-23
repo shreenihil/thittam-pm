@@ -3,8 +3,11 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Lock, Mail, AlertCircle, Sparkles, KeyRound } from 'lucide-react';
+import Link from 'next/link';
 import { TrialEntryButton } from '@/components/trial/TrialEntryButton';
 import { RegistrationModeLink } from '@/components/auth/RegistrationModeLink';
+import { BrandMark } from '@/components/ui/BrandMark';
+import { ThemeDensityControls } from '@/components/ui/ThemeDensityControls';
 
 export default function LoginPage() {
   const [email, setEmail] = useState('');
@@ -54,19 +57,16 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0b0c0e] bg-mesh-dark flex items-center justify-center p-4 relative overflow-hidden">
-      {/* Subtle background glow orbs */}
-      <div className="absolute -top-32 -left-32 w-96 h-96 bg-[#5e6ad2]/15 rounded-full blur-[120px] pointer-events-none" />
-      <div className="absolute -bottom-32 -right-32 w-96 h-96 bg-emerald-500/10 rounded-full blur-[120px] pointer-events-none" />
-
-      <div className="w-full max-w-md relative z-10 glass-panel rounded-2xl p-8 shadow-card-elevated border border-white/10 space-y-6 animate-fade-in-up">
+    <div className="min-h-dvh-safe flex flex-col items-center justify-center p-4" style={{ background: 'var(--surface-canvas)', color: 'var(--text-primary)' }}>
+      <div className="w-full max-w-md glass-panel p-8 space-y-6">
         {/* Header */}
-        <div className="text-center space-y-2">
-          <div className="w-12 h-12 rounded-xl bg-gradient-to-tr from-[#5e6ad2] to-indigo-400 mx-auto flex items-center justify-center text-white font-bold text-xl shadow-glow-accent">
-            TH
+        <div className="flex items-start justify-between gap-3">
+          <div className="space-y-1">
+            <BrandMark name="Thittam" size={28} />
+            <h1 className="text-lg font-semibold tracking-tight pt-2" style={{ color: 'var(--text-primary)' }}>Sign in to workspace</h1>
+            <p className="text-xs" style={{ color: 'var(--text-muted)' }}>Self-hosted, role-governed project operations</p>
           </div>
-          <h1 className="text-2xl font-extrabold text-white tracking-tight">Thittam</h1>
-          <p className="text-xs text-gray-400">Enterprise Project Management & Workflow System</p>
+          <ThemeDensityControls />
         </div>
 
         {/* Error Alert */}
@@ -92,7 +92,7 @@ export default function LoginPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="name@thittam.local"
-                className="w-full bg-[#0c0d10] border border-white/10 hover:border-white/20 focus:border-[#5e6ad2] text-xs text-gray-100 pl-10 pr-3.5 py-3 rounded-xl focus:outline-none transition-all duration-200"
+                className="w-full bg-[#0c0d10] border border-white/10 hover:border-white/20 focus:border-accent text-xs text-gray-100 pl-10 pr-3.5 py-3 rounded-xl focus:outline-none transition-all duration-200"
               />
             </div>
           </div>
@@ -109,7 +109,7 @@ export default function LoginPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••••••"
-                className="w-full bg-[#0c0d10] border border-white/10 hover:border-white/20 focus:border-[#5e6ad2] text-xs text-gray-100 pl-10 pr-3.5 py-3 rounded-xl focus:outline-none transition-all duration-200"
+                className="w-full bg-[#0c0d10] border border-white/10 hover:border-white/20 focus:border-accent text-xs text-gray-100 pl-10 pr-3.5 py-3 rounded-xl focus:outline-none transition-all duration-200"
               />
             </div>
           </div>
@@ -117,7 +117,7 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={isLoading}
-            className="w-full py-3 bg-[#5e6ad2] hover:bg-[#4e5ac0] active:scale-[0.99] text-white text-xs font-bold rounded-xl transition-all duration-200 shadow-glow-accent disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+            className="w-full py-3 bg-accent hover:bg-accent-hover active:scale-[0.99] text-white text-xs font-bold rounded-xl transition-all duration-200  disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
           >
             {isLoading ? (
               <>
@@ -142,7 +142,7 @@ export default function LoginPage() {
         <div className="p-4 bg-white/[0.03] border border-white/5 rounded-xl space-y-2.5">
           <div className="flex items-center justify-between text-[11px]">
             <span className="font-semibold text-gray-300 flex items-center gap-1.5">
-              <Sparkles size={12} className="text-[#5e6ad2]" />
+              <Sparkles size={12} className="text-accent" />
               Quick Demo Accounts (Email Only):
             </span>
           </div>
@@ -160,7 +160,7 @@ export default function LoginPage() {
                 key={acc.email}
                 type="button"
                 onClick={() => fillCredentials(acc.email)}
-                className="px-2.5 py-1.5 bg-[#0e1014] hover:bg-[#151720] border border-white/5 hover:border-[#5e6ad2]/40 rounded-lg text-left transition-all text-[11px] group flex items-center justify-between"
+                className="px-2.5 py-1.5 bg-[#0e1014] hover:bg-[#151720] border border-white/5 hover:border-accent/40 rounded-lg text-left transition-all text-[11px] group flex items-center justify-between"
               >
                 <div className="truncate">
                   <span className="font-semibold text-gray-200 group-hover:text-white block truncate">
@@ -175,6 +175,14 @@ export default function LoginPage() {
           </div>
         </div>
         )}
+
+        <footer className="pt-3 border-t flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[11px]" style={{ borderColor: 'var(--border-hairline)', color: 'var(--text-faint)' }}>
+          <Link href="/trust" className="hover:underline">Trust & security</Link>
+          <span aria-hidden="true">·</span>
+          <Link href="/accessibility" className="hover:underline">Accessibility</Link>
+          <span aria-hidden="true">·</span>
+          <Link href="/api/status" className="hover:underline">Status</Link>
+        </footer>
       </div>
     </div>
   );

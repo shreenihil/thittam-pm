@@ -68,7 +68,7 @@ export default function NotificationsPage() {
             <div
               key={n.id}
               className={`p-4 rounded-xl hairline-border text-xs flex items-center justify-between transition-colors ${
-                !n.isRead ? 'bg-[#5e6ad2]/10 border-[#5e6ad2]/30' : 'bg-[#101114]'
+                !n.isRead ? 'bg-accent/10 border-accent/30' : 'bg-[#101114]'
               }`}
             >
               <div className="space-y-1">
@@ -81,7 +81,7 @@ export default function NotificationsPage() {
               {n.link && (
                 <Link
                   href={n.link}
-                  className="px-3 py-1.5 bg-white/5 hover:bg-[#5e6ad2] text-gray-300 hover:text-white rounded-md text-xs font-medium transition-colors shrink-0"
+                  className="px-3 py-1.5 bg-white/5 hover:bg-accent text-gray-300 hover:text-white rounded-md text-xs font-medium transition-colors shrink-0"
                 >
                   View
                 </Link>

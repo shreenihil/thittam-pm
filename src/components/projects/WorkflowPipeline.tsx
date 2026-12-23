@@ -118,7 +118,7 @@ export const WorkflowPipeline: React.FC<WorkflowPipelineProps> = ({ project, com
     <div className={`w-full ${compact ? 'p-3' : 'p-4'} bg-[#0c0d0f] hairline-border rounded-xl shadow-sm space-y-2`}>
       <div className="flex items-center justify-between">
         <span className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider flex items-center gap-1.5">
-          <Clock size={12} className="text-[#5e6ad2]" /> Project Authority & Lifecycle Pipeline
+          <Clock size={12} className="text-accent" /> Project Authority & Lifecycle Pipeline
         </span>
         <span className={`px-2 py-0.5 text-[9px] font-bold rounded uppercase ${
           isCancelled
@@ -127,7 +127,7 @@ export const WorkflowPipeline: React.FC<WorkflowPipelineProps> = ({ project, com
             ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
             : isPendingApproval
             ? 'bg-amber-500/20 text-amber-400 border border-amber-500/30'
-            : 'bg-[#5e6ad2]/20 text-[#5e6ad2] border border-[#5e6ad2]/30'
+            : 'bg-accent/20 text-accent border border-accent/30'
         }`}>
           {project.status.replace(/_/g, ' ')}
         </span>
@@ -142,7 +142,7 @@ export const WorkflowPipeline: React.FC<WorkflowPipelineProps> = ({ project, com
               st.state === 'completed'
                 ? 'bg-emerald-500/5 border-emerald-500/30 text-emerald-400'
                 : st.state === 'current'
-                ? 'bg-indigo-500/10 border-[#5e6ad2] text-white shadow-sm ring-1 ring-[#5e6ad2]/30'
+                ? 'bg-accent/10 border-accent text-white ring-1 ring-accent/30'
                 : st.state === 'rejected'
                 ? 'bg-red-500/5 border-red-500/30 text-red-400'
                 : 'bg-white/5 border-white/5 text-gray-500'
@@ -153,7 +153,7 @@ export const WorkflowPipeline: React.FC<WorkflowPipelineProps> = ({ project, com
                 st.state === 'completed'
                   ? 'bg-emerald-500/20 text-emerald-300'
                   : st.state === 'current'
-                  ? 'bg-[#5e6ad2] text-white'
+                  ? 'bg-accent text-white'
                   : st.state === 'rejected'
                   ? 'bg-red-500/20 text-red-300'
                   : 'bg-white/10 text-gray-400'
@@ -173,7 +173,7 @@ export const WorkflowPipeline: React.FC<WorkflowPipelineProps> = ({ project, com
             </span>
 
             <span className={`block text-[10px] mt-0.5 truncate ${
-              st.state === 'current' ? 'text-[#5e6ad2] font-medium' : 'text-gray-500'
+              st.state === 'current' ? 'text-accent font-medium' : 'text-gray-500'
             }`}>
               {st.subtitle}
             </span>

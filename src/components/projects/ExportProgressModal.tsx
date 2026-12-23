@@ -81,7 +81,7 @@ export const ExportProgressModal: React.FC<ExportProgressModalProps> = ({ isOpen
         {/* Header */}
         <div className="flex items-center justify-between hairline-b pb-4">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-[#5e6ad2]/10 border border-[#5e6ad2]/20 text-[#5e6ad2] flex items-center justify-center">
+            <div className="w-9 h-9 rounded-xl bg-accent/10 border border-accent/20 text-accent flex items-center justify-center">
               <FileText size={18} />
             </div>
             <div>
@@ -104,7 +104,7 @@ export const ExportProgressModal: React.FC<ExportProgressModalProps> = ({ isOpen
         <div className="p-5 bg-[#0c0d0f] hairline-border rounded-xl space-y-4 text-xs">
           <div className="flex items-start justify-between">
             <div>
-              <span className="font-mono text-[11px] text-[#5e6ad2] font-semibold">
+              <span className="font-mono text-[11px] text-accent font-semibold">
                 {project.projectNumber}
               </span>
               <h3 className="text-base font-bold text-white mt-0.5">{project.title}</h3>
@@ -187,7 +187,7 @@ export const ExportProgressModal: React.FC<ExportProgressModalProps> = ({ isOpen
 
           <button
             onClick={handleExportCSV}
-            className="px-4 py-2 bg-[#5e6ad2] hover:bg-[#4e5ac0] text-white rounded-lg text-xs font-semibold transition-colors flex items-center gap-2 shadow-lg"
+            className="px-4 py-2 bg-accent hover:bg-accent-hover text-white rounded-lg text-xs font-semibold transition-colors flex items-center gap-2 shadow-lg"
           >
             <Download size={14} /> Download CSV Data
           </button>

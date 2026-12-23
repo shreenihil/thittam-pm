@@ -518,7 +518,7 @@ export default function ProjectDetailPage({ params }: { params: { id: string } }
             {isHodOrAdmin && (
               <button
                 onClick={() => setIsTeamModalOpen(true)}
-                className="px-3 py-1.5 text-xs font-medium bg-[#5e6ad2]/20 text-[#8b95e8] border border-[#5e6ad2]/30 rounded-md hover:bg-[#5e6ad2]/30 transition-colors flex items-center gap-1.5"
+                className="px-3 py-1.5 text-xs font-medium bg-accent/20 text-[#8b95e8] border border-accent/30 rounded-md hover:bg-accent/30 transition-colors flex items-center gap-1.5"
               >
                 <Users size={14} /> Manage Team ({project.members?.length || 0})
               </button>
@@ -606,7 +606,7 @@ export default function ProjectDetailPage({ params }: { params: { id: string } }
               onClick={() => setActiveTab(tab.id)}
               className={`py-3 flex items-center gap-2 border-b-2 transition-colors ${
                 activeTab === tab.id
-                  ? 'border-[#5e6ad2] text-white font-semibold'
+                  ? 'border-accent text-white font-semibold'
                   : 'border-transparent hover:text-gray-200'
               }`}
             >
@@ -695,7 +695,7 @@ export default function ProjectDetailPage({ params }: { params: { id: string } }
               <div className="lg:col-span-2 space-y-6">
                 <div className="p-5 bg-[#101114] hairline-border rounded-xl space-y-4 shadow-sm">
                   <h3 className="text-xs font-semibold text-gray-200 uppercase tracking-wider flex items-center gap-2">
-                    <TrendingUp size={14} className="text-[#5e6ad2]" /> Live Progress Completion
+                    <TrendingUp size={14} className="text-accent" /> Live Progress Completion
                   </h3>
 
                   <div className="space-y-2">
@@ -759,7 +759,7 @@ export default function ProjectDetailPage({ params }: { params: { id: string } }
               </h3>
               <button
                 onClick={() => setIsTaskModalOpen(true)}
-                className="px-3 py-1.5 bg-[#5e6ad2] hover:bg-[#4e5ac0] text-white text-xs font-medium rounded-lg transition-colors flex items-center gap-1.5 shadow-sm"
+                className="px-3 py-1.5 bg-accent hover:bg-accent-hover text-white text-xs font-medium rounded-lg transition-colors flex items-center gap-1.5 shadow-sm"
               >
                 <Plus size={14} /> Add Task
               </button>
@@ -780,7 +780,7 @@ export default function ProjectDetailPage({ params }: { params: { id: string } }
                   className="p-3 bg-[#101114] hairline-border hover:border-gray-600 rounded-lg flex items-center justify-between text-xs cursor-pointer transition-colors"
                 >
                   <div className="flex items-center gap-3">
-                    <span className="font-mono text-[#5e6ad2] font-semibold">{t.taskNumber}</span>
+                    <span className="font-mono text-accent font-semibold">{t.taskNumber}</span>
                     <span className="font-medium text-gray-100">{t.title}</span>
                     {t.priority === 'URGENT' && (
                       <span className="px-2 py-0.5 text-[9px] font-bold bg-red-500/20 text-red-400 border border-red-500/30 rounded uppercase">Urgent</span>
@@ -821,7 +821,7 @@ export default function ProjectDetailPage({ params }: { params: { id: string } }
               {isHodOrAdmin && (
                 <button
                   onClick={() => setIsTeamModalOpen(true)}
-                  className="px-3 py-1.5 bg-[#5e6ad2] hover:bg-[#4e5ac0] text-white text-xs font-medium rounded-lg transition-colors flex items-center gap-1.5 shadow-sm"
+                  className="px-3 py-1.5 bg-accent hover:bg-accent-hover text-white text-xs font-medium rounded-lg transition-colors flex items-center gap-1.5 shadow-sm"
                 >
                   <UserPlus size={14} /> Assign / Change Team Members
                 </button>
@@ -869,7 +869,7 @@ export default function ProjectDetailPage({ params }: { params: { id: string } }
                 value={timelineNote}
                 onChange={(e) => setTimelineNote(e.target.value)}
                 placeholder="What did you complete today on this project?..."
-                className="w-full bg-[#0c0d0f] hairline-border text-xs text-gray-100 p-3 rounded focus:outline-none focus:border-[#5e6ad2]"
+                className="w-full bg-[#0c0d0f] hairline-border text-xs text-gray-100 p-3 rounded focus:outline-none focus:border-accent"
               />
               <div className="flex items-center justify-between">
                 <input
@@ -881,7 +881,7 @@ export default function ProjectDetailPage({ params }: { params: { id: string } }
                 />
                 <button
                   type="submit"
-                  className="px-4 py-1.5 bg-[#5e6ad2] text-white text-xs font-medium rounded hover:bg-[#4e5ac0]"
+                  className="px-4 py-1.5 bg-accent text-white text-xs font-medium rounded hover:bg-accent-hover"
                 >
                   Submit Log
                 </button>
@@ -929,7 +929,7 @@ export default function ProjectDetailPage({ params }: { params: { id: string } }
           <div className="w-full max-w-lg bg-[#101114] hairline-border rounded-xl p-6 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between hairline-b pb-3">
               <h2 className="text-sm font-semibold text-gray-100 flex items-center gap-2">
-                <Users size={16} className="text-[#5e6ad2]" /> Manage Team Members for {project.projectNumber}
+                <Users size={16} className="text-accent" /> Manage Team Members for {project.projectNumber}
               </h2>
               <button onClick={() => setIsTeamModalOpen(false)} className="p-1 text-gray-400 hover:text-white rounded">
                 <X size={16} />
@@ -948,7 +948,7 @@ export default function ProjectDetailPage({ params }: { params: { id: string } }
                       setSelectedMemberIds((prev) => [...prev, newLead]);
                     }
                   }}
-                  className="w-full bg-[#0c0d0f] hairline-border text-gray-100 px-3 py-2 rounded focus:outline-none focus:border-[#5e6ad2]"
+                  className="w-full bg-[#0c0d0f] hairline-border text-gray-100 px-3 py-2 rounded focus:outline-none focus:border-accent"
                 >
                   <option value="">Select Project Lead...</option>
                   {departmentMembers.map((u) => (
@@ -979,7 +979,7 @@ export default function ProjectDetailPage({ params }: { params: { id: string } }
                                 setSelectedMemberIds((prev) => prev.filter((id) => id !== u.id));
                               }
                             }}
-                            className="rounded border-gray-700 bg-gray-900 text-[#5e6ad2]"
+                            className="rounded border-gray-700 bg-gray-900 text-accent"
                           />
                           <span>{u.name}</span>
                         </div>
@@ -1001,7 +1001,7 @@ export default function ProjectDetailPage({ params }: { params: { id: string } }
                 <button
                   type="submit"
                   disabled={isSavingTeam}
-                  className="px-4 py-1.5 bg-[#5e6ad2] hover:bg-[#4e5ac0] text-white rounded font-medium disabled:opacity-50"
+                  className="px-4 py-1.5 bg-accent hover:bg-accent-hover text-white rounded font-medium disabled:opacity-50"
                 >
                   {isSavingTeam ? 'Saving...' : 'Save Team Changes'}
                 </button>
@@ -1095,7 +1095,7 @@ export default function ProjectDetailPage({ params }: { params: { id: string } }
                     setTargetDeptId(e.target.value);
                     setTargetUserId('');
                   }}
-                  className="w-full bg-[#0c0d0f] hairline-border text-gray-100 px-3 py-2 rounded focus:outline-none focus:border-[#5e6ad2]"
+                  className="w-full bg-[#0c0d0f] hairline-border text-gray-100 px-3 py-2 rounded focus:outline-none focus:border-accent"
                 >
                   <option value="">Select Department...</option>
                   {departments
@@ -1115,7 +1115,7 @@ export default function ProjectDetailPage({ params }: { params: { id: string } }
                     required
                     value={targetUserId}
                     onChange={(e) => setTargetUserId(e.target.value)}
-                    className="w-full bg-[#0c0d0f] hairline-border text-gray-100 px-3 py-2 rounded focus:outline-none focus:border-[#5e6ad2]"
+                    className="w-full bg-[#0c0d0f] hairline-border text-gray-100 px-3 py-2 rounded focus:outline-none focus:border-accent"
                   >
                     <option value="">Select Team Member...</option>
                     {deptUsers.map((u) => (
@@ -1136,7 +1136,7 @@ export default function ProjectDetailPage({ params }: { params: { id: string } }
                 <select
                   value={supportUrgency}
                   onChange={(e) => setSupportUrgency(e.target.value)}
-                  className="w-full bg-[#0c0d0f] hairline-border text-gray-100 px-3 py-2 rounded focus:outline-none focus:border-[#5e6ad2]"
+                  className="w-full bg-[#0c0d0f] hairline-border text-gray-100 px-3 py-2 rounded focus:outline-none focus:border-accent"
                 >
                   <option value="NORMAL">Normal Urgency</option>
                   <option value="HIGH">High Urgency</option>
@@ -1152,7 +1152,7 @@ export default function ProjectDetailPage({ params }: { params: { id: string } }
                   value={supportReason}
                   onChange={(e) => setSupportReason(e.target.value)}
                   placeholder="Describe assistance or deliverable needed..."
-                  className="w-full bg-[#0c0d0f] hairline-border text-gray-100 p-3 rounded focus:outline-none focus:border-[#5e6ad2]"
+                  className="w-full bg-[#0c0d0f] hairline-border text-gray-100 p-3 rounded focus:outline-none focus:border-accent"
                 />
               </div>
 
@@ -1245,7 +1245,7 @@ export default function ProjectDetailPage({ params }: { params: { id: string } }
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-1.5 bg-[#5e6ad2] text-white rounded font-medium"
+                  className="px-4 py-1.5 bg-accent text-white rounded font-medium"
                 >
                   Create Task
                 </button>
@@ -1324,7 +1324,7 @@ export default function ProjectDetailPage({ params }: { params: { id: string } }
                   required
                   value={targetStatus}
                   onChange={(e) => setTargetStatus(e.target.value)}
-                  className="w-full bg-[#0c0d0f] hairline-border text-gray-100 px-3 py-2 rounded focus:outline-none focus:border-[#5e6ad2]"
+                  className="w-full bg-[#0c0d0f] hairline-border text-gray-100 px-3 py-2 rounded focus:outline-none focus:border-accent"
                 >
                   <option value="">Select Status...</option>
                   <option value="IN_PROGRESS">In Progress</option>
@@ -1343,7 +1343,7 @@ export default function ProjectDetailPage({ params }: { params: { id: string } }
                     value={statusReason}
                     onChange={(e) => setStatusReason(e.target.value)}
                     placeholder={`Explain why this project is being marked as ${targetStatus}...`}
-                    className="w-full bg-[#0c0d0f] hairline-border text-gray-100 p-3 rounded focus:outline-none focus:border-[#5e6ad2]"
+                    className="w-full bg-[#0c0d0f] hairline-border text-gray-100 p-3 rounded focus:outline-none focus:border-accent"
                   />
                 </div>
               )}
@@ -1359,7 +1359,7 @@ export default function ProjectDetailPage({ params }: { params: { id: string } }
                 <button
                   type="submit"
                   disabled={isSubmittingStatus}
-                  className="px-4 py-1.5 bg-[#5e6ad2] hover:bg-[#4e5ac0] text-white rounded font-medium disabled:opacity-50"
+                  className="px-4 py-1.5 bg-accent hover:bg-accent-hover text-white rounded font-medium disabled:opacity-50"
                 >
                   {isSubmittingStatus ? 'Updating...' : 'Update Status'}
                 </button>

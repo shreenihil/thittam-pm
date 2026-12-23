@@ -12,7 +12,7 @@ export default function PendingApprovalPage() {
           Your registration has been received. Please verify your email address if you have not already done so, then wait for a workspace administrator to approve your account.
         </p>
         <div className="pt-2 flex justify-center gap-3 text-xs">
-          <Link href="/login" className="px-4 py-2 rounded-xl bg-[#5e6ad2] text-white font-bold">Back to Sign In</Link>
+          <Link href="/login" className="px-4 py-2 rounded-xl bg-accent text-white font-bold">Back to Sign In</Link>
           <Link href="/resend-verification" className="px-4 py-2 rounded-xl bg-white/5 border border-white/10 text-gray-200 font-semibold">Resend Verification</Link>
         </div>
       </div>

@@ -42,7 +42,7 @@ export const TrialEntryButton: React.FC = () => {
       <button
         type="button"
         onClick={() => setIsModalOpen(true)}
-        className="w-full py-2.5 bg-white/[0.04] hover:bg-white/[0.08] border border-[#5e6ad2]/40 hover:border-[#5e6ad2]/70 text-indigo-200 text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-2"
+        className="w-full py-2.5 bg-white/[0.04] hover:bg-white/[0.08] border border-accent/40 hover:border-accent/70 text-indigo-200 text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-2"
       >
         <FlaskConical size={14} />
         <span>Try Demo / Launch Trial</span>

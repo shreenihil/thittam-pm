@@ -356,7 +356,7 @@ export default function DepartmentsPage() {
             onClick={() => setActiveTab('depts')}
             className={`py-3 flex items-center gap-2 border-b-2 transition-colors ${
               activeTab === 'depts'
-                ? 'border-[#5e6ad2] text-white font-semibold'
+                ? 'border-accent text-white font-semibold'
                 : 'border-transparent hover:text-gray-200'
             }`}
           >
@@ -367,7 +367,7 @@ export default function DepartmentsPage() {
             onClick={() => setActiveTab('unassigned')}
             className={`py-3 flex items-center gap-2 border-b-2 transition-colors ${
               activeTab === 'unassigned'
-                ? 'border-[#5e6ad2] text-white font-semibold'
+                ? 'border-accent text-white font-semibold'
                 : 'border-transparent hover:text-gray-200'
             }`}
           >
@@ -378,7 +378,7 @@ export default function DepartmentsPage() {
             onClick={() => setActiveTab('requests')}
             className={`py-3 flex items-center gap-2 border-b-2 transition-colors ${
               activeTab === 'requests'
-                ? 'border-[#5e6ad2] text-white font-semibold'
+                ? 'border-accent text-white font-semibold'
                 : 'border-transparent hover:text-gray-200'
             }`}
           >
@@ -414,7 +414,7 @@ export default function DepartmentsPage() {
                     <div className="space-y-1">
                       <div className="flex flex-wrap items-center gap-2">
                         <h3 className="text-sm font-semibold text-gray-100 flex items-center gap-2">
-                          <Building size={16} className={isDecommissioned ? 'text-gray-500' : 'text-[#5e6ad2]'} />
+                          <Building size={16} className={isDecommissioned ? 'text-gray-500' : 'text-accent'} />
                           {dept.name}
                         </h3>
 
@@ -480,7 +480,7 @@ export default function DepartmentsPage() {
 
                             <button
                               onClick={() => setAddEmpDeptId(dept.id)}
-                              className="px-3 py-1.5 bg-[#5e6ad2]/20 hover:bg-[#5e6ad2]/30 text-[#5e6ad2] border border-[#5e6ad2]/30 text-xs font-medium rounded-lg transition-colors flex items-center gap-1.5"
+                              className="px-3 py-1.5 bg-accent/20 hover:bg-accent/30 text-accent border border-accent/30 text-xs font-medium rounded-lg transition-colors flex items-center gap-1.5"
                             >
                               <Plus size={14} /> Direct Add Employee
                             </button>
@@ -549,7 +549,7 @@ export default function DepartmentsPage() {
                     {currentUser?.role === 'HOD' && (
                       <button
                         onClick={() => setClaimEmp(emp)}
-                        className="px-3 py-1.5 bg-[#5e6ad2] hover:bg-[#4e5ac0] text-white text-xs font-medium rounded-lg transition-colors"
+                        className="px-3 py-1.5 bg-accent hover:bg-accent-hover text-white text-xs font-medium rounded-lg transition-colors"
                       >
                         Claim for My Department
                       </button>
@@ -597,7 +597,7 @@ export default function DepartmentsPage() {
                                 setResolveReq(r);
                                 setResolveAction('APPROVE');
                               }}
-                              className="px-3 py-1.5 bg-[#5e6ad2] hover:bg-[#4e5ac0] text-white text-xs font-medium rounded-lg"
+                              className="px-3 py-1.5 bg-accent hover:bg-accent-hover text-white text-xs font-medium rounded-lg"
                             >
                               Approve
                             </button>
@@ -662,7 +662,7 @@ export default function DepartmentsPage() {
                   value={deptName}
                   onChange={(e) => setDeptName(e.target.value)}
                   placeholder="e.g. Engineering / Product Operations"
-                  className="w-full bg-[#0c0d0f] hairline-border text-gray-100 px-3 py-2 rounded focus:outline-none focus:border-[#5e6ad2]"
+                  className="w-full bg-[#0c0d0f] hairline-border text-gray-100 px-3 py-2 rounded focus:outline-none focus:border-accent"
                 />
               </div>
 
@@ -673,7 +673,7 @@ export default function DepartmentsPage() {
                   value={deptDesc}
                   onChange={(e) => setDeptDesc(e.target.value)}
                   placeholder="Brief description of department scope..."
-                  className="w-full bg-[#0c0d0f] hairline-border text-gray-100 p-3 rounded focus:outline-none focus:border-[#5e6ad2]"
+                  className="w-full bg-[#0c0d0f] hairline-border text-gray-100 p-3 rounded focus:outline-none focus:border-accent"
                 />
               </div>
 
@@ -688,7 +688,7 @@ export default function DepartmentsPage() {
                 <button
                   type="submit"
                   disabled={isSubmittingDept}
-                  className="px-4 py-1.5 bg-[#5e6ad2] text-white rounded font-medium disabled:opacity-50"
+                  className="px-4 py-1.5 bg-accent text-white rounded font-medium disabled:opacity-50"
                 >
                   {isSubmittingDept ? 'Creating...' : 'Create Department'}
                 </button>
@@ -729,7 +729,7 @@ export default function DepartmentsPage() {
                 >
                   Cancel
                 </button>
-                <button type="submit" className="px-4 py-1.5 bg-[#5e6ad2] text-white rounded font-medium">
+                <button type="submit" className="px-4 py-1.5 bg-accent text-white rounded font-medium">
                   Assign HOD
                 </button>
               </div>
@@ -775,7 +775,7 @@ export default function DepartmentsPage() {
                 >
                   Cancel
                 </button>
-                <button type="submit" className="px-4 py-1.5 bg-[#5e6ad2] text-white rounded font-medium">
+                <button type="submit" className="px-4 py-1.5 bg-accent text-white rounded font-medium">
                   Add & Notify HODs
                 </button>
               </div>
@@ -813,7 +813,7 @@ export default function DepartmentsPage() {
                 >
                   Cancel
                 </button>
-                <button type="submit" className="px-4 py-1.5 bg-[#5e6ad2] text-white rounded font-medium">
+                <button type="submit" className="px-4 py-1.5 bg-accent text-white rounded font-medium">
                   Submit Claim Request
                 </button>
               </div>
@@ -853,7 +853,7 @@ export default function DepartmentsPage() {
                 <button
                   type="submit"
                   className={`px-4 py-1.5 text-white rounded font-medium ${
-                    resolveAction === 'APPROVE' ? 'bg-[#5e6ad2]' : 'bg-red-500'
+                    resolveAction === 'APPROVE' ? 'bg-accent' : 'bg-red-500'
                   }`}
                 >
                   Confirm {resolveAction}

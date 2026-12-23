@@ -62,9 +62,9 @@ export const PortfolioGanttView: React.FC<PortfolioGanttViewProps> = ({ projects
                 <div className="w-64 shrink-0 px-2 truncate pr-4">
                   <Link
                     href={`/projects/${p.id}`}
-                    className="font-medium text-gray-200 hover:text-[#5e6ad2] flex items-center gap-2"
+                    className="font-medium text-gray-200 hover:text-accent flex items-center gap-2"
                   >
-                    <span className="font-mono text-[11px] text-[#5e6ad2] font-semibold">{p.projectNumber}</span>
+                    <span className="font-mono text-[11px] text-accent font-semibold">{p.projectNumber}</span>
                     <span className="truncate">{p.title}</span>
                   </Link>
                 </div>

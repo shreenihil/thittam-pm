@@ -28,7 +28,7 @@ export const TrialRoleModal: React.FC<TrialRoleModalProps> = ({ isOpen, onClose,
       <div className="w-full max-w-3xl glass-panel border border-white/10 rounded-2xl p-6 shadow-card-elevated space-y-5 max-h-[90vh] overflow-y-auto">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#5e6ad2]/15 text-indigo-300 border border-[#5e6ad2]/30">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-accent/15 text-indigo-300 border border-accent/30">
               Isolated Sandbox · Zero Real Data
             </span>
             <h2 className="text-lg font-extrabold text-white mt-2">Choose a Role to Explore Thittam</h2>
@@ -47,7 +47,7 @@ export const TrialRoleModal: React.FC<TrialRoleModalProps> = ({ isOpen, onClose,
               key={role.key}
               type="button"
               onClick={() => onSelectRole(role.key)}
-              className="group text-left p-4 rounded-xl bg-[#0e1014] hover:bg-[#151822] border border-white/10 hover:border-[#5e6ad2]/60 transition-all space-y-2.5"
+              className="group text-left p-4 rounded-xl bg-[#0e1014] hover:bg-[#151822] border border-white/10 hover:border-accent/60 transition-all space-y-2.5"
             >
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2.5">

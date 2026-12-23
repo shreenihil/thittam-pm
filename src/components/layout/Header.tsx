@@ -45,7 +45,7 @@ export const Header: React.FC<HeaderProps> = ({
         {onPrimaryAction && primaryActionLabel && (
           <button
             onClick={onPrimaryAction}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-[#5e6ad2] text-white rounded-lg hover:bg-[#4e5ac0] active:scale-[0.98] transition-all shadow-sm"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-accent text-white rounded-lg hover:bg-accent-hover active:scale-[0.98] transition-all shadow-sm"
           >
             <Plus size={14} />
             <span className="hidden sm:inline">{primaryActionLabel}</span>

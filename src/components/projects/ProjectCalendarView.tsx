@@ -166,7 +166,7 @@ export const ProjectCalendarView: React.FC<ProjectCalendarViewProps> = ({
       {/* Calendar Header Controls */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 hairline-b pb-4">
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-[#5e6ad2]/10 border border-[#5e6ad2]/20 text-[#5e6ad2] flex items-center justify-center shadow-sm">
+          <div className="w-9 h-9 rounded-xl bg-accent/10 border border-accent/20 text-accent flex items-center justify-center shadow-sm">
             <CalendarIcon size={18} />
           </div>
           <div>
@@ -229,14 +229,14 @@ export const ProjectCalendarView: React.FC<ProjectCalendarViewProps> = ({
                 key={idx}
                 className={`min-h-[110px] p-2 rounded-lg flex flex-col justify-between transition-colors ${
                   isCurrent ? 'bg-[#101114]' : 'bg-[#0e0f12]/50 opacity-40'
-                } ${today ? 'ring-1 ring-[#5e6ad2] bg-[#5e6ad2]/5' : ''}`}
+                } ${today ? 'ring-1 ring-accent bg-accent/5' : ''}`}
               >
                 {/* Date Number */}
                 <div className="flex items-center justify-between">
                   <span
                     className={`text-xs font-semibold font-mono ${
                       today
-                        ? 'w-6 h-6 rounded-full bg-[#5e6ad2] text-white flex items-center justify-center text-[11px]'
+                        ? 'w-6 h-6 rounded-full bg-accent text-white flex items-center justify-center text-[11px]'
                         : isCurrent
                         ? 'text-gray-200'
                         : 'text-gray-600'

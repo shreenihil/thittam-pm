@@ -186,7 +186,7 @@ export function ProjectPresenceBadge({ currentUserId }: { currentUserId?: string
           <div
             key={v.userId}
             title={`${v.name} (${v.role}) is viewing now`}
-            className="w-5 h-5 rounded-full bg-[#5e6ad2] text-white flex items-center justify-center text-[9px] font-bold border border-[#101114]"
+            className="w-5 h-5 rounded-full bg-accent text-white flex items-center justify-center text-[9px] font-bold border border-[#101114]"
           >
             {v.name[0]?.toUpperCase()}
           </div>

@@ -3,8 +3,8 @@ import './globals.css';
 import { PwaAndNetworkStatus } from '@/components/providers/PwaAndNetworkStatus';
 
 export const metadata: Metadata = {
-  title: 'Thittam — Project Management System',
-  description: 'Enterprise multi-department project management system',
+  title: 'Thittam — Enterprise Project Management',
+  description: 'Self-hosted, role-governed multi-department project management system',
   manifest: '/manifest.json',
   icons: {
     icon: '/icon-192.svg',
@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     statusBarStyle: 'black-translucent',
-    title: 'Thittam PM',
+    title: 'Thittam',
   },
 };
 
@@ -24,8 +24,8 @@ export const viewport: Viewport = {
   viewportFit: 'cover',
   colorScheme: 'dark light',
   themeColor: [
-    { media: '(prefers-color-scheme: dark)', color: '#0b0c0e' },
-    { media: '(prefers-color-scheme: light)', color: '#f8fafc' },
+    { media: '(prefers-color-scheme: dark)', color: '#0e1112' },
+    { media: '(prefers-color-scheme: light)', color: '#f9fafb' },
   ],
 };
 
@@ -35,21 +35,24 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className="dark">
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-      </head>
-      <body className="bg-[#0b0c0e] text-[#f4f5f8] font-sans antialiased selection:bg-[#5e6ad2]/30 selection:text-white min-h-dvh-safe">
+    <html lang="en" className="dark" data-theme="dark" data-density="compact">
+      <body
+        className="antialiased min-h-dvh-safe"
+        style={{
+          background: 'var(--surface-canvas)',
+          color: 'var(--text-primary)',
+          fontFamily: 'var(--font-body)',
+        }}
+      >
         <noscript>
-          <div style={{ padding: '1.5rem', background: '#1e1b4b', color: '#ffffff', textAlign: 'center', fontFamily: 'system-ui, sans-serif' }}>
-            Thittam PM requires JavaScript enabled in a modern browser (Chrome, Edge, Firefox, or Safari 15+). Please enable JavaScript and reload.
+          <div style={{ padding: '16px', background: '#0f2d2e', color: '#ffffff', textAlign: 'center', fontFamily: 'sans-serif' }}>
+            Thittam requires JavaScript enabled in a modern browser (Chrome, Edge, Firefox, or Safari 15+). Enable JavaScript and reload.
           </div>
         </noscript>
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2 focus:bg-[#5e6ad2] focus:text-white focus:rounded-lg focus:outline-none"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2 focus:rounded focus:outline-none"
+          style={{ background: 'var(--action-primary)', color: 'var(--action-primary-fg)' }}
         >
           Skip to main content
         </a>

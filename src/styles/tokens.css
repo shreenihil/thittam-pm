@@ -1,0 +1,157 @@
+/* ============================================================================
+ * Thittam PM — 3-Tier Design Token System (Primitive -> Semantic -> Component)
+ * Brand Hue: 185 deg (Mineral Teal — outside 240-300 violet band)
+ * Themes: dark (default), light, high-contrast
+ * Density: compact (default), comfortable
+ * ============================================================================ */
+
+:root {
+  /* Tier 1 — Primitive Tokens (internal; components consume Tier 2/3 only) */
+  --p-brand-hue: 185;
+  --p-teal-400: oklch(0.72 0.11 var(--p-brand-hue));
+  --p-teal-500: oklch(0.62 0.12 var(--p-brand-hue));
+  --p-teal-600: oklch(0.48 0.11 var(--p-brand-hue));
+  --p-teal-700: oklch(0.38 0.09 var(--p-brand-hue));
+
+  --p-neutral-0: oklch(1 0 0);
+  --p-neutral-50: oklch(0.985 0.004 200);
+  --p-neutral-100: oklch(0.955 0.005 200);
+  --p-neutral-200: oklch(0.89 0.007 200);
+  --p-neutral-300: oklch(0.79 0.008 200);
+  --p-neutral-500: oklch(0.56 0.01 200);
+  --p-neutral-600: oklch(0.42 0.01 200);
+  --p-neutral-700: oklch(0.30 0.01 200);
+  --p-neutral-800: oklch(0.22 0.009 200);
+  --p-neutral-900: oklch(0.175 0.008 200);
+  --p-neutral-950: oklch(0.14 0.007 200);
+
+  --p-green-500: oklch(0.64 0.14 155);
+  --p-amber-500: oklch(0.74 0.14 75);
+  --p-red-500: oklch(0.62 0.18 25);
+  --p-sky-500: oklch(0.66 0.11 215);
+
+  --p-space-1: 4px;
+  --p-space-2: 8px;
+  --p-space-3: 12px;
+  --p-space-4: 16px;
+  --p-space-6: 24px;
+  --p-space-8: 32px;
+  --p-space-12: 48px;
+  --p-space-16: 64px;
+
+  --p-radius-sm: 2px;
+  --p-radius-md: 4px;
+  --p-radius-lg: 6px;
+
+  /* Typography — Self-hosted zero-CDN grotesque/humanist stack */
+  --font-display: 'Avenir Next', 'Segoe UI', 'Noto Sans', 'Liberation Sans', sans-serif;
+  --font-body: 'Avenir Next', 'Segoe UI', 'Noto Sans', 'Liberation Sans', sans-serif;
+  --font-mono: 'SFMono-Regular', 'Cascadia Mono', 'Noto Sans Mono', 'Liberation Mono', monospace;
+
+  /* Fluid 5-step type scale */
+  --type-xs: 0.75rem;
+  --type-sm: 0.8125rem;
+  --type-base: 0.9375rem;
+  --type-lg: clamp(1.125rem, 1rem + 0.4vw, 1.25rem);
+  --type-xl: clamp(1.375rem, 1.15rem + 0.8vw, 1.625rem);
+
+  /* Tier 2 — Semantic Tokens (Dark default) */
+  --surface-canvas: var(--p-neutral-950);
+  --surface-raised: var(--p-neutral-900);
+  --surface-overlay: var(--p-neutral-800);
+  --surface-subtle: oklch(0.16 0.008 200);
+
+  --border-hairline: var(--p-neutral-700);
+  --border-strong: oklch(0.39 0.012 200);
+
+  --text-primary: var(--p-neutral-50);
+  --text-secondary: var(--p-neutral-200);
+  --text-muted: var(--p-neutral-300);
+  --text-faint: var(--p-neutral-500);
+
+  --action-primary: var(--p-teal-500);
+  --action-primary-hover: var(--p-teal-400);
+  --action-primary-fg: var(--p-neutral-950);
+
+  --status-success: var(--p-green-500);
+  --status-warning: var(--p-amber-500);
+  --status-danger: var(--p-red-500);
+  --status-info: var(--p-sky-500);
+
+  --elevation-0: none;
+  --elevation-1: 0 1px 0 0 rgba(0, 0, 0, 0.35);
+  --elevation-2: 0 4px 12px rgba(0, 0, 0, 0.35);
+
+  /* Motion */
+  --motion-fast: 120ms cubic-bezier(0.2, 0, 0, 1);
+  --motion-base: 180ms cubic-bezier(0.2, 0, 0, 1);
+
+  /* Tier 3 — Component / Density Tokens (Compact default) */
+  --control-height: 32px;
+  --table-cell-py: 6px;
+  --table-cell-px: 10px;
+  --card-padding: 12px;
+  --panel-radius: var(--p-radius-lg);
+  --card-radius: var(--p-radius-md);
+  --badge-radius: var(--p-radius-sm);
+  --focus-ring: 2px solid var(--action-primary);
+}
+
+/* Light Theme (separately crafted, not inverted) */
+[data-theme='light'] {
+  color-scheme: light;
+  --surface-canvas: var(--p-neutral-50);
+  --surface-raised: var(--p-neutral-0);
+  --surface-overlay: var(--p-neutral-100);
+  --surface-subtle: oklch(0.968 0.004 200);
+
+  --border-hairline: var(--p-neutral-200);
+  --border-strong: oklch(0.76 0.009 200);
+
+  --text-primary: var(--p-neutral-950);
+  --text-secondary: var(--p-neutral-700);
+  --text-muted: var(--p-neutral-600);
+  --text-faint: var(--p-neutral-500);
+
+  --action-primary: var(--p-teal-600);
+  --action-primary-hover: var(--p-teal-700);
+  --action-primary-fg: var(--p-neutral-0);
+
+  --elevation-1: 0 1px 2px rgba(15, 23, 42, 0.06);
+  --elevation-2: 0 6px 16px rgba(15, 23, 42, 0.1);
+}
+
+/* High-Contrast Theme (WCAG AAA oriented) */
+[data-theme='high-contrast'] {
+  color-scheme: dark;
+  --surface-canvas: #000000;
+  --surface-raised: #0a0a0a;
+  --surface-overlay: #141414;
+  --surface-subtle: #050505;
+
+  --border-hairline: #ffffff;
+  --border-strong: #ffffff;
+
+  --text-primary: #ffffff;
+  --text-secondary: #f5f5f5;
+  --text-muted: #e5e5e5;
+  --text-faint: #d4d4d4;
+
+  --action-primary: #4fd1c5;
+  --action-primary-hover: #81e6d9;
+  --action-primary-fg: #000000;
+
+  --focus-ring: 3px solid #fde047;
+}
+
+/* Density Toggle */
+[data-density='comfortable'] {
+  --control-height: 40px;
+  --table-cell-py: 12px;
+  --table-cell-px: 14px;
+  --card-padding: 16px;
+}
+
+.tabular-data {
+  font-variant-numeric: tabular-nums;
+}

@@ -89,7 +89,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({ isOpen, on
         <div className="max-h-80 md:max-h-96 overflow-y-auto p-2 space-y-3 overscroll-contain">
           {isLoading && (
             <div className="p-4 text-center text-xs text-gray-500 flex items-center justify-center gap-2">
-              <span className="w-3.5 h-3.5 border-2 border-white/20 border-t-[#5e6ad2] rounded-full animate-spin" />
+              <span className="w-3.5 h-3.5 border-2 border-white/20 border-t-accent rounded-full animate-spin" />
               Searching workspace...
             </div>
           )}
@@ -123,7 +123,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({ isOpen, on
                     className="w-full flex items-center justify-between px-3 py-2 text-xs rounded-md text-gray-300 hover:bg-white/5 hover:text-white transition-colors text-left"
                   >
                     <span className="flex items-center gap-2 truncate pr-2">
-                      <FolderKanban size={14} className="text-[#5e6ad2] shrink-0" />
+                      <FolderKanban size={14} className="text-accent shrink-0" />
                       <span className="font-mono text-gray-400 shrink-0">{p.projectNumber}</span>
                       <span className="font-medium text-gray-100 truncate">{p.title}</span>
                     </span>

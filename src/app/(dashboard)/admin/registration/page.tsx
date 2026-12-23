@@ -141,7 +141,7 @@ export default function AdminRegistrationPage() {
                 key={m}
                 type="button"
                 onClick={() => setSettings({ ...settings, registrationMode: m })}
-                className={`p-3 rounded-xl border text-left text-xs ${settings.registrationMode === m ? 'bg-[#5e6ad2]/20 border-[#5e6ad2] text-white' : 'bg-[#0c0d10] border-white/10 text-gray-400'}`}
+                className={`p-3 rounded-xl border text-left text-xs ${settings.registrationMode === m ? 'bg-accent/20 border-accent text-white' : 'bg-[#0c0d10] border-white/10 text-gray-400'}`}
               >
                 <div className="font-bold uppercase">{m}</div>
                 <div className="text-[11px] text-gray-400 mt-0.5">
@@ -164,16 +164,16 @@ export default function AdminRegistrationPage() {
 
           <div className="flex flex-wrap gap-6 text-xs text-gray-300">
             <label className="flex items-center gap-2 cursor-pointer">
-              <input type="checkbox" checked={settings.requireManualApproval} onChange={(e) => setSettings({ ...settings, requireManualApproval: e.target.checked })} className="accent-[#5e6ad2]" />
+              <input type="checkbox" checked={settings.requireManualApproval} onChange={(e) => setSettings({ ...settings, requireManualApproval: e.target.checked })} className="accent-accent" />
               Require manual approval in open mode
             </label>
             <label className="flex items-center gap-2 cursor-pointer">
-              <input type="checkbox" checked={settings.allowPlusAlias} onChange={(e) => setSettings({ ...settings, allowPlusAlias: e.target.checked })} className="accent-[#5e6ad2]" />
+              <input type="checkbox" checked={settings.allowPlusAlias} onChange={(e) => setSettings({ ...settings, allowPlusAlias: e.target.checked })} className="accent-accent" />
               Allow email `+alias` addresses
             </label>
           </div>
 
-          <button type="button" onClick={saveSettings} className="px-4 py-2 rounded-xl bg-[#5e6ad2] hover:bg-[#4e5ac0] text-white text-xs font-bold">
+          <button type="button" onClick={saveSettings} className="px-4 py-2 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-bold">
             Save Registration Settings
           </button>
         </section>
@@ -187,7 +187,7 @@ export default function AdminRegistrationPage() {
             <select value={invRole} onChange={(e) => setInvRole(e.target.value)} className="bg-[#0c0d10] border border-white/10 rounded-xl px-2.5 py-2 text-xs">
               {['VIEWER', 'CLIENT', 'CONTRACTOR', 'INTERN', 'EMPLOYEE', 'TEAM_LEAD', 'HOD', 'HR'].map((r) => <option key={r} value={r}>{r}</option>)}
             </select>
-            <button type="submit" className="px-3.5 py-2 rounded-xl bg-[#5e6ad2] text-white text-xs font-bold">Create</button>
+            <button type="submit" className="px-3.5 py-2 rounded-xl bg-accent text-white text-xs font-bold">Create</button>
           </form>
 
           {createdInviteUrl && (

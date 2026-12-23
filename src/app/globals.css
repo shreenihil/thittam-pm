@@ -1,35 +1,33 @@
+@import '../styles/tokens.css';
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 :root {
-  --canvas: #0b0c0e;
-  --canvas-subtle: #0f1013;
-  --canvas-elevated: #14161a;
-  --sidebar: #0c0d0f;
-  --card: #101114;
-  --card-subtle: #14161b;
-  --card-border: rgba(255, 255, 255, 0.08);
-  --card-border-hover: rgba(255, 255, 255, 0.16);
-  --accent: #5e6ad2;
-  --accent-hover: #4e5ac0;
-  --accent-glow: rgba(94, 106, 210, 0.35);
-  --text-title: #f4f5f8;
-  --text-secondary: #b9bdc6;
-  --text-muted: #7d828c;
+  --canvas: var(--surface-canvas);
+  --canvas-subtle: var(--surface-subtle);
+  --canvas-elevated: var(--surface-raised);
+  --sidebar: var(--surface-subtle);
+  --card: var(--surface-raised);
+  --card-subtle: var(--surface-overlay);
+  --card-border: var(--border-hairline);
+  --card-border-hover: var(--border-strong);
+  --accent: var(--action-primary);
+  --accent-hover: var(--action-primary-hover);
+  --text-title: var(--text-primary);
 }
 
 body {
-  background-color: var(--canvas);
-  color: var(--text-title);
-  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background-color: var(--surface-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-body);
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
   scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.15) transparent;
+  scrollbar-color: var(--border-strong) transparent;
 }
 
 /* Cross-browser touch & scroll behavior */
@@ -76,52 +74,38 @@ body {
   border-left: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-/* Glassmorphism */
+/* Calm, flat, border-first surface utilities (zero glassmorphism, zero glow) */
 .glass-panel {
-  background: rgba(16, 17, 20, 0.75);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--surface-raised);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--panel-radius);
 }
 
 .glass-card {
-  background: rgba(20, 22, 27, 0.65);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.07);
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  background: var(--surface-raised);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--card-radius);
+  transition: border-color var(--motion-fast), background-color var(--motion-fast);
 }
 
 .glass-card:hover {
-  background: rgba(24, 26, 32, 0.85);
-  border-color: rgba(255, 255, 255, 0.16);
-  transform: translateY(-1px);
-  box-shadow: 0 8px 24px -4px rgba(0, 0, 0, 0.5);
+  background: var(--surface-overlay);
+  border-color: var(--border-strong);
 }
 
 .glass-dropdown {
-  background: rgba(14, 15, 18, 0.95);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow: 0 16px 36px -4px rgba(0, 0, 0, 0.6);
+  background: var(--surface-overlay);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--card-radius);
+  box-shadow: var(--elevation-2);
 }
 
-/* Glow Utilities */
-.glow-accent {
-  box-shadow: 0 0 24px -4px rgba(94, 106, 210, 0.35);
-}
-
-.glow-emerald {
-  box-shadow: 0 0 24px -4px rgba(16, 185, 129, 0.35);
-}
-
-.glow-rose {
-  box-shadow: 0 0 24px -4px rgba(244, 63, 94, 0.35);
-}
-
+/* Status accent helpers (color carries meaning only) */
+.glow-accent,
+.glow-emerald,
+.glow-rose,
 .glow-amber {
-  box-shadow: 0 0 24px -4px rgba(245, 158, 11, 0.35);
+  box-shadow: none;
 }
 
 /* Keyframe Animations */
@@ -189,11 +173,9 @@ body {
   transform: translateY(0);
 }
 
-/* Background Gradients */
+/* Flat background surface (no decorative gradients) */
 .bg-mesh-dark {
-  background-image: 
-    radial-gradient(circle at 15% 15%, rgba(94, 106, 210, 0.08) 0%, transparent 40%),
-    radial-gradient(circle at 85% 85%, rgba(16, 185, 129, 0.04) 0%, transparent 40%);
+  background: var(--surface-canvas);
 }
 
 /* ============================================================================

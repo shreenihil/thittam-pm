@@ -33,7 +33,7 @@ export const TrialBanner: React.FC<TrialBannerProps> = ({ activeRole, onSwitchRo
           id="trial-role-switch"
           value={activeRole}
           onChange={(e) => onSwitchRole(e.target.value as TrialRoleKey)}
-          className="bg-[#0e1014] border border-white/15 rounded-lg px-2.5 py-1 text-[11px] text-gray-100 font-semibold focus:outline-none focus:border-[#5e6ad2]"
+          className="bg-[#0e1014] border border-white/15 rounded-lg px-2.5 py-1 text-[11px] text-gray-100 font-semibold focus:outline-none focus:border-accent"
         >
           {TRIAL_ROLES.map((r) => (
             <option key={r.key} value={r.key}>

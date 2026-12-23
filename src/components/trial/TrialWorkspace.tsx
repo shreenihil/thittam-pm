@@ -192,7 +192,7 @@ export const TrialWorkspace: React.FC<{ initialRole: TrialRoleKey }> = ({ initia
               onClick={() => setTab(t.key)}
               className={`shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
                 tab === t.key
-                  ? 'bg-[#5e6ad2]/20 text-indigo-200 border border-[#5e6ad2]/40'
+                  ? 'bg-accent/20 text-indigo-200 border border-accent/40'
                   : 'text-gray-400 hover:text-white hover:bg-white/5 border border-transparent'
               }`}
             >
@@ -249,7 +249,7 @@ export const TrialWorkspace: React.FC<{ initialRole: TrialRoleKey }> = ({ initia
                         <span className="text-gray-400 font-mono">${d.spentUsd.toLocaleString()} / ${d.budgetUsd.toLocaleString()}</span>
                       </div>
                       <div className="h-2 rounded-full bg-white/5 overflow-hidden">
-                        <div className="h-full bg-[#5e6ad2]" style={{ width: `${pct}%` }} />
+                        <div className="h-full bg-accent" style={{ width: `${pct}%` }} />
                       </div>
                     </div>
                   );
@@ -291,7 +291,7 @@ export const TrialWorkspace: React.FC<{ initialRole: TrialRoleKey }> = ({ initia
                     );
                     if (ok) { setNewProjName(''); setNewProjKey(''); }
                   }}
-                  className="inline-flex items-center justify-center gap-1.5 bg-[#5e6ad2] hover:bg-[#4e5ac0] text-white text-xs font-bold rounded-lg px-3 py-2"
+                  className="inline-flex items-center justify-center gap-1.5 bg-accent hover:bg-accent-hover text-white text-xs font-bold rounded-lg px-3 py-2"
                 >
                   <Plus size={13} /> Create
                 </button>
@@ -349,7 +349,7 @@ export const TrialWorkspace: React.FC<{ initialRole: TrialRoleKey }> = ({ initia
                   type="button"
                   onClick={() => setTaskFilter(f)}
                   className={`px-3 py-1 rounded-lg text-[11px] font-semibold border ${
-                    taskFilter === f ? 'bg-[#5e6ad2]/20 border-[#5e6ad2]/40 text-indigo-200' : 'bg-white/5 border-white/10 text-gray-400'
+                    taskFilter === f ? 'bg-accent/20 border-accent/40 text-indigo-200' : 'bg-white/5 border-white/10 text-gray-400'
                   }`}
                 >
                   {f}
@@ -374,7 +374,7 @@ export const TrialWorkspace: React.FC<{ initialRole: TrialRoleKey }> = ({ initia
                           type="button"
                           onClick={() => setSelectedTaskId(t.id)}
                           className={`w-full text-left p-2.5 rounded-lg border transition-colors ${
-                            selectedTaskId === t.id ? 'bg-[#1a1e2e] border-[#5e6ad2]/60' : 'bg-[#0e1014] border-white/5 hover:border-white/20'
+                            selectedTaskId === t.id ? 'bg-[#1a1e2e] border-accent/60' : 'bg-[#0e1014] border-white/5 hover:border-white/20'
                           }`}
                         >
                           <div className="flex items-center justify-between gap-1">
@@ -407,7 +407,7 @@ export const TrialWorkspace: React.FC<{ initialRole: TrialRoleKey }> = ({ initia
                         key={st}
                         type="button"
                         onClick={() => applyResult(adapter.moveTaskStatus(selectedTask.id, st))}
-                        className={`text-[10px] px-2.5 py-1 rounded border ${selectedTask.status === st ? 'bg-[#5e6ad2] border-[#5e6ad2] text-white' : 'bg-white/5 border-white/10 text-gray-300'}`}
+                        className={`text-[10px] px-2.5 py-1 rounded border ${selectedTask.status === st ? 'bg-accent border-accent text-white' : 'bg-white/5 border-white/10 text-gray-300'}`}
                       >
                         {st.replace('_', ' ')}
                       </button>
@@ -420,7 +420,7 @@ export const TrialWorkspace: React.FC<{ initialRole: TrialRoleKey }> = ({ initia
                     <div className="text-[11px] font-bold text-gray-300">Subtasks</div>
                     {selectedTask.subtasks.map((s) => (
                       <button key={s.id} type="button" onClick={() => applyResult(adapter.toggleSubtask(selectedTask.id, s.id))} className="flex items-center gap-2 text-[11px] text-gray-200">
-                        <input type="checkbox" readOnly checked={s.done} className="accent-[#5e6ad2]" />
+                        <input type="checkbox" readOnly checked={s.done} className="accent-accent" />
                         <span className={s.done ? 'line-through text-gray-500' : ''}>{s.title}</span>
                       </button>
                     ))}
@@ -451,7 +451,7 @@ export const TrialWorkspace: React.FC<{ initialRole: TrialRoleKey }> = ({ initia
                   </div>
                   <div className="flex gap-2">
                     <input value={commentText} onChange={(e) => setCommentText(e.target.value)} placeholder="Write comment (e.g. @rohan.dev check this)" className="flex-1 bg-[#0c0d10] border border-white/10 rounded-lg px-2.5 py-1.5 text-xs" />
-                    <button type="button" onClick={() => { if (applyResult(adapter.addComment(selectedTask.id, commentText))) setCommentText(''); }} className="px-3 py-1.5 rounded-lg bg-[#5e6ad2] text-white text-xs font-semibold">
+                    <button type="button" onClick={() => { if (applyResult(adapter.addComment(selectedTask.id, commentText))) setCommentText(''); }} className="px-3 py-1.5 rounded-lg bg-accent text-white text-xs font-semibold">
                       Post
                     </button>
                   </div>
@@ -475,7 +475,7 @@ export const TrialWorkspace: React.FC<{ initialRole: TrialRoleKey }> = ({ initia
                   <option value="HOD">HOD</option>
                   <option value="VIEWER">VIEWER</option>
                 </select>
-                <button type="button" onClick={() => { if (applyResult(adapter.inviteUser(inviteName, inviteEmail, inviteRole, 'dept-eng'))) { setInviteName(''); setInviteEmail(''); } }} className="bg-[#5e6ad2] text-white text-xs font-bold rounded-lg px-3 py-1.5">
+                <button type="button" onClick={() => { if (applyResult(adapter.inviteUser(inviteName, inviteEmail, inviteRole, 'dept-eng'))) { setInviteName(''); setInviteEmail(''); } }} className="bg-accent text-white text-xs font-bold rounded-lg px-3 py-1.5">
                   Send Mock Invite
                 </button>
               </div>
@@ -549,7 +549,7 @@ export const TrialWorkspace: React.FC<{ initialRole: TrialRoleKey }> = ({ initia
                   <div className="text-[10px] font-mono text-gray-400">IF {a.trigger} → {a.action}</div>
                   <div className="flex gap-2">
                     <button type="button" onClick={() => applyResult(adapter.toggleAutomation(a.id))} className="text-[10px] px-2.5 py-1 rounded bg-white/5 border border-white/10">Toggle</button>
-                    <button type="button" onClick={() => applyResult(adapter.triggerMockAutomation(a.id))} className="text-[10px] px-2.5 py-1 rounded bg-[#5e6ad2]/20 border border-[#5e6ad2]/40 text-indigo-200">
+                    <button type="button" onClick={() => applyResult(adapter.triggerMockAutomation(a.id))} className="text-[10px] px-2.5 py-1 rounded bg-accent/20 border border-accent/40 text-indigo-200">
                       Run Mock ({a.mockRuns})
                     </button>
                   </div>
@@ -577,7 +577,7 @@ export const TrialWorkspace: React.FC<{ initialRole: TrialRoleKey }> = ({ initia
               <h2 className="text-xs font-bold text-white uppercase tracking-wider">Workspace Allowlist Settings (Admin only)</h2>
               <div className="flex gap-2">
                 <input value={allowlistDraft} onChange={(e) => setAllowlistDraft(e.target.value)} className="flex-1 bg-[#0c0d10] border border-white/10 rounded-lg px-3 py-1.5 text-xs font-mono" />
-                <button type="button" onClick={() => applyResult(adapter.updateAllowlist(allowlistDraft.split(',')))} className="px-3 py-1.5 rounded-lg bg-[#5e6ad2] text-white text-xs font-bold">
+                <button type="button" onClick={() => applyResult(adapter.updateAllowlist(allowlistDraft.split(',')))} className="px-3 py-1.5 rounded-lg bg-accent text-white text-xs font-bold">
                   Save Allowlist
                 </button>
               </div>

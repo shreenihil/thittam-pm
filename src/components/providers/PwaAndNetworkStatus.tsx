@@ -75,13 +75,13 @@ export const PwaAndNetworkStatus: React.FC = () => {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-4 right-4 z-50 no-print px-3.5 py-2 rounded-xl bg-[#151822] border border-[#5e6ad2]/50 text-indigo-100 text-xs font-semibold flex items-center gap-3 shadow-card-elevated"
+          className="fixed bottom-4 right-4 z-50 no-print px-3.5 py-2 rounded-xl bg-[#151822] border border-accent/50 text-indigo-100 text-xs font-semibold flex items-center gap-3 shadow-card-elevated"
         >
           <span>Update available</span>
           <button
             type="button"
             onClick={handleApplyUpdate}
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#5e6ad2] hover:bg-[#4e5ac0] text-white text-[11px] font-bold"
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-accent hover:bg-accent-hover text-white text-[11px] font-bold"
           >
             <RefreshCw size={12} /> Reload
           </button>

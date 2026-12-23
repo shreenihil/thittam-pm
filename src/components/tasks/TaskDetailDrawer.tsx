@@ -363,7 +363,7 @@ export const TaskDetailDrawer: React.FC<TaskDetailDrawerProps> = ({
           {/* Task Dependencies Section */}
           <div className="space-y-3 hairline-t pt-4">
             <h3 className="text-xs font-semibold text-gray-300 uppercase tracking-wider flex items-center gap-2">
-              <LinkIcon size={14} className="text-[#5e6ad2]" />
+              <LinkIcon size={14} className="text-accent" />
               Dependencies (Blocked By)
             </h3>
 
@@ -423,7 +423,7 @@ export const TaskDetailDrawer: React.FC<TaskDetailDrawerProps> = ({
           {/* Subtasks Checklist */}
           <div className="space-y-3 hairline-t pt-4">
             <h3 className="text-xs font-semibold text-gray-300 uppercase tracking-wider flex items-center gap-2">
-              <CheckSquare size={14} className="text-[#5e6ad2]" />
+              <CheckSquare size={14} className="text-accent" />
               Checklist Subtasks
             </h3>
 
@@ -437,7 +437,7 @@ export const TaskDetailDrawer: React.FC<TaskDetailDrawerProps> = ({
                     type="checkbox"
                     checked={st.isDone}
                     onChange={() => handleToggleSubtask(st.id, st.isDone)}
-                    className="rounded border-gray-700 bg-gray-900 text-[#5e6ad2] focus:ring-0"
+                    className="rounded border-gray-700 bg-gray-900 text-accent focus:ring-0"
                   />
                   <span className={st.isDone ? 'line-through text-gray-500' : 'text-gray-200'}>
                     {st.title}
@@ -456,7 +456,7 @@ export const TaskDetailDrawer: React.FC<TaskDetailDrawerProps> = ({
               />
               <button
                 type="submit"
-                className="px-3 py-1.5 bg-[#5e6ad2] text-white text-xs font-medium rounded hover:bg-[#4e5ac0]"
+                className="px-3 py-1.5 bg-accent text-white text-xs font-medium rounded hover:bg-accent-hover"
               >
                 Add
               </button>
@@ -467,10 +467,10 @@ export const TaskDetailDrawer: React.FC<TaskDetailDrawerProps> = ({
           <div className="space-y-3 hairline-t pt-4">
             <div className="flex items-center justify-between">
               <h3 className="text-xs font-semibold text-gray-300 uppercase tracking-wider flex items-center gap-2">
-                <Paperclip size={14} className="text-[#5e6ad2]" />
+                <Paperclip size={14} className="text-accent" />
                 File Attachments ({task.attachments?.length || 0})
               </h3>
-              <label className="cursor-pointer text-xs text-[#5e6ad2] hover:underline flex items-center gap-1 font-medium">
+              <label className="cursor-pointer text-xs text-accent hover:underline flex items-center gap-1 font-medium">
                 <Plus size={12} />
                 {isUploading ? 'Uploading...' : 'Upload File'}
                 <input type="file" onChange={handleFileUpload} className="hidden" />

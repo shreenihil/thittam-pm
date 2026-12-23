@@ -89,14 +89,14 @@ function AcceptInviteContent() {
             <PasswordStrengthMeter password={password} />
           </div>
           <label className="flex items-start gap-2 text-[11px] text-gray-300">
-            <input type="checkbox" checked={termsAccepted} onChange={(e) => setTermsAccepted(e.target.checked)} className="mt-0.5 accent-[#5e6ad2]" />
+            <input type="checkbox" checked={termsAccepted} onChange={(e) => setTermsAccepted(e.target.checked)} className="mt-0.5 accent-accent" />
             <span>I accept the Terms of Service.</span>
           </label>
           <label className="flex items-start gap-2 text-[11px] text-gray-300">
-            <input type="checkbox" checked={privacyAccepted} onChange={(e) => setPrivacyAccepted(e.target.checked)} className="mt-0.5 accent-[#5e6ad2]" />
+            <input type="checkbox" checked={privacyAccepted} onChange={(e) => setPrivacyAccepted(e.target.checked)} className="mt-0.5 accent-accent" />
             <span>I acknowledge the Privacy Policy.</span>
           </label>
-          <button type="submit" disabled={loading} className="w-full py-2.5 bg-[#5e6ad2] hover:bg-[#4e5ac0] text-white text-xs font-bold rounded-xl disabled:opacity-50">
+          <button type="submit" disabled={loading} className="w-full py-2.5 bg-accent hover:bg-accent-hover text-white text-xs font-bold rounded-xl disabled:opacity-50">
             {loading ? 'Activating...' : 'Accept Invite & Create Account'}
           </button>
         </form>

@@ -48,7 +48,7 @@ export const TaskGanttView: React.FC<TaskGanttViewProps> = ({ tasks, onSelectTas
 
             const isBlocked = t.blockedBy?.some((dep) => dep.dependsOnTask?.status !== 'DONE');
 
-            let barColor = 'bg-[#5e6ad2]';
+            let barColor = 'bg-accent';
             if (t.status === 'DONE') barColor = 'bg-emerald-500';
             if (isBlocked) barColor = 'bg-red-500/80';
 
@@ -60,7 +60,7 @@ export const TaskGanttView: React.FC<TaskGanttViewProps> = ({ tasks, onSelectTas
               >
                 <div className="w-72 shrink-0 px-2 pr-4 flex items-center justify-between">
                   <div className="truncate pr-2">
-                    <span className="font-mono text-[11px] text-[#5e6ad2] font-semibold mr-1.5">
+                    <span className="font-mono text-[11px] text-accent font-semibold mr-1.5">
                       {t.taskNumber}
                     </span>
                     <span className="font-medium text-gray-200 group-hover:text-white">{t.title}</span>

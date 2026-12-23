@@ -319,7 +319,7 @@ export const CommentThread: React.FC<CommentThreadProps> = ({
         return (
           <span
             key={i}
-            className="inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-semibold bg-[#5e6ad2]/20 text-[#a5b4fc] border border-[#5e6ad2]/30 mx-0.5"
+            className="inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-semibold bg-accent/20 text-[#a5b4fc] border border-accent/30 mx-0.5"
           >
             {part}
           </span>
@@ -339,7 +339,7 @@ export const CommentThread: React.FC<CommentThreadProps> = ({
         {/* Header & Classification Selector */}
         <div className="flex flex-wrap items-center justify-between gap-2 hairline-b pb-3">
           <div className="flex items-center gap-2">
-            <MessageSquare size={15} className="text-[#5e6ad2]" />
+            <MessageSquare size={15} className="text-accent" />
             <span className="text-xs font-semibold text-gray-200">{title}</span>
           </div>
 
@@ -418,24 +418,24 @@ export const CommentThread: React.FC<CommentThreadProps> = ({
                 ? 'Share critical project info, guidelines, or instructions (type @ to tag colleagues)...'
                 : placeholder
             }
-            className="w-full bg-[#0c0d0f] hairline-border text-xs text-gray-100 p-3 rounded-lg focus:outline-none focus:border-[#5e6ad2] transition-colors leading-relaxed placeholder:text-gray-500"
+            className="w-full bg-[#0c0d0f] hairline-border text-xs text-gray-100 p-3 rounded-lg focus:outline-none focus:border-accent transition-colors leading-relaxed placeholder:text-gray-500"
           />
 
           {/* Inline @ Mention Popup Menu */}
           {inlineMentionCandidates.length > 0 && (
             <div className="absolute left-2 bottom-full mb-1 z-30 w-72 bg-[#18191d] hairline-border rounded-xl shadow-2xl p-1.5 space-y-1 animate-in fade-in">
               <div className="px-2 py-1 text-[10px] font-semibold uppercase text-gray-400 flex items-center gap-1.5">
-                <AtSign size={10} className="text-[#5e6ad2]" /> Matching Colleagues
+                <AtSign size={10} className="text-accent" /> Matching Colleagues
               </div>
               {inlineMentionCandidates.map((u) => (
                 <button
                   key={u.id}
                   type="button"
                   onClick={() => handleSelectInlineMention(u)}
-                  className="w-full text-left px-2.5 py-1.5 hover:bg-[#5e6ad2]/20 rounded-lg flex items-center justify-between text-xs transition-colors group"
+                  className="w-full text-left px-2.5 py-1.5 hover:bg-accent/20 rounded-lg flex items-center justify-between text-xs transition-colors group"
                 >
                   <div className="flex items-center gap-2 min-w-0">
-                    <div className="w-5 h-5 rounded-full bg-[#5e6ad2]/30 text-[#a5b4fc] flex items-center justify-center font-bold text-[10px] shrink-0">
+                    <div className="w-5 h-5 rounded-full bg-accent/30 text-[#a5b4fc] flex items-center justify-center font-bold text-[10px] shrink-0">
                       {u.name[0]?.toUpperCase()}
                     </div>
                     <div className="truncate">
@@ -462,12 +462,12 @@ export const CommentThread: React.FC<CommentThreadProps> = ({
         {selectedTaggedUsers.length > 0 && (
           <div className="flex flex-wrap items-center gap-1.5 p-2 bg-[#0c0d0f] hairline-border rounded-lg animate-in fade-in">
             <span className="text-[10px] uppercase font-semibold text-gray-400 flex items-center gap-1 mr-1">
-              <Tag size={10} className="text-[#5e6ad2]" /> Tagged ({selectedTaggedUsers.length}):
+              <Tag size={10} className="text-accent" /> Tagged ({selectedTaggedUsers.length}):
             </span>
             {selectedTaggedUsers.map((u) => (
               <span
                 key={u.id}
-                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#5e6ad2]/20 text-[#a5b4fc] border border-[#5e6ad2]/40 text-[11px] font-medium"
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-accent/20 text-[#a5b4fc] border border-accent/40 text-[11px] font-medium"
               >
                 <span>@{u.name}</span>
                 <button
@@ -504,14 +504,14 @@ export const CommentThread: React.FC<CommentThreadProps> = ({
               onClick={() => setIsUserPickerOpen((prev) => !prev)}
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
                 selectedTaggedUsers.length > 0
-                  ? 'bg-[#5e6ad2]/20 text-[#a5b4fc] border border-[#5e6ad2]/40'
+                  ? 'bg-accent/20 text-[#a5b4fc] border border-accent/40'
                   : 'bg-white/5 hover:bg-white/10 text-gray-300 hairline-border'
               }`}
             >
-              <AtSign size={13} className="text-[#5e6ad2]" />
+              <AtSign size={13} className="text-accent" />
               <span>Tag Users</span>
               {selectedTaggedUsers.length > 0 && (
-                <span className="w-4 h-4 rounded-full bg-[#5e6ad2] text-white text-[9px] font-bold flex items-center justify-center">
+                <span className="w-4 h-4 rounded-full bg-accent text-white text-[9px] font-bold flex items-center justify-center">
                   {selectedTaggedUsers.length}
                 </span>
               )}
@@ -522,7 +522,7 @@ export const CommentThread: React.FC<CommentThreadProps> = ({
               <div className="absolute left-0 bottom-full mb-2 z-40 w-80 bg-[#14161a] hairline-border rounded-xl shadow-2xl p-3 space-y-2.5 animate-in fade-in">
                 <div className="flex items-center justify-between hairline-b pb-2">
                   <span className="text-xs font-semibold text-gray-200 flex items-center gap-1.5">
-                    <UserCheck size={13} className="text-[#5e6ad2]" /> Tag Specific Colleagues
+                    <UserCheck size={13} className="text-accent" /> Tag Specific Colleagues
                   </span>
                   <div className="flex items-center gap-2">
                     <button
@@ -550,7 +550,7 @@ export const CommentThread: React.FC<CommentThreadProps> = ({
                     value={userSearchQuery}
                     onChange={(e) => setUserSearchQuery(e.target.value)}
                     placeholder="Search by name, role, or title..."
-                    className="w-full bg-[#0c0d0f] hairline-border text-xs text-gray-200 pl-8 pr-3 py-1.5 rounded-lg focus:outline-none focus:border-[#5e6ad2]"
+                    className="w-full bg-[#0c0d0f] hairline-border text-xs text-gray-200 pl-8 pr-3 py-1.5 rounded-lg focus:outline-none focus:border-accent"
                   />
                 </div>
 
@@ -567,7 +567,7 @@ export const CommentThread: React.FC<CommentThreadProps> = ({
                           onClick={() => toggleUserTag(u)}
                           className={`flex items-center justify-between p-2 rounded-lg text-xs cursor-pointer transition-all ${
                             isSelected
-                              ? 'bg-[#5e6ad2]/20 border border-[#5e6ad2]/40'
+                              ? 'bg-accent/20 border border-accent/40'
                               : 'hover:bg-white/5 hairline-border border-transparent'
                           }`}
                         >
@@ -585,7 +585,7 @@ export const CommentThread: React.FC<CommentThreadProps> = ({
                           <div
                             className={`w-4 h-4 rounded border flex items-center justify-center shrink-0 ${
                               isSelected
-                                ? 'bg-[#5e6ad2] border-[#5e6ad2] text-white'
+                                ? 'bg-accent border-accent text-white'
                                 : 'border-gray-600 bg-black/40'
                             }`}
                           >
@@ -605,7 +605,7 @@ export const CommentThread: React.FC<CommentThreadProps> = ({
             <button
               type="submit"
               disabled={isSubmitting || !commentText.trim()}
-              className="inline-flex items-center gap-1.5 px-4 py-1.5 bg-[#5e6ad2] hover:bg-[#4e5ac0] disabled:opacity-50 text-white text-xs font-semibold rounded-lg shadow transition-all active:scale-95"
+              className="inline-flex items-center gap-1.5 px-4 py-1.5 bg-accent hover:bg-accent-hover disabled:opacity-50 text-white text-xs font-semibold rounded-lg shadow transition-all active:scale-95"
             >
               <Send size={12} className={isSubmitting ? 'animate-pulse' : ''} />
               <span>{isSubmitting ? 'Posting...' : 'Post Comment'}</span>
@@ -682,12 +682,12 @@ export const CommentThread: React.FC<CommentThreadProps> = ({
                 {c.taggedUsers.length > 0 && (
                   <div className="flex flex-wrap items-center gap-1.5 pl-7 pt-0.5">
                     <span className="text-[10px] font-semibold text-gray-400 flex items-center gap-1">
-                      <AtSign size={10} className="text-[#5e6ad2]" /> Tagged:
+                      <AtSign size={10} className="text-accent" /> Tagged:
                     </span>
                     {c.taggedUsers.map((u) => (
                       <span
                         key={u.id}
-                        className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded bg-[#5e6ad2]/15 text-[#a5b4fc] text-[10px] font-medium border border-[#5e6ad2]/30"
+                        className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded bg-accent/15 text-[#a5b4fc] text-[10px] font-medium border border-accent/30"
                       >
                         @{u.name}
                       </span>

@@ -297,7 +297,7 @@ export default function ProjectsPage() {
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   placeholder="e.g. Q4 Brand Reel & Campaign"
-                  className="w-full bg-[#0c0d0f] hairline-border text-gray-100 px-3 py-2 rounded focus:outline-none focus:border-[#5e6ad2]"
+                  className="w-full bg-[#0c0d0f] hairline-border text-gray-100 px-3 py-2 rounded focus:outline-none focus:border-accent"
                 />
               </div>
 
@@ -309,7 +309,7 @@ export default function ProjectsPage() {
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="Describe scope, objectives, and deliverables..."
-                  className="w-full bg-[#0c0d0f] hairline-border text-gray-100 px-3 py-2 rounded focus:outline-none focus:border-[#5e6ad2]"
+                  className="w-full bg-[#0c0d0f] hairline-border text-gray-100 px-3 py-2 rounded focus:outline-none focus:border-accent"
                 />
               </div>
 
@@ -320,7 +320,7 @@ export default function ProjectsPage() {
                   <select
                     value={priority}
                     onChange={(e) => setPriority(e.target.value)}
-                    className="w-full bg-[#0c0d0f] hairline-border text-gray-100 px-3 py-2 rounded focus:outline-none focus:border-[#5e6ad2] font-semibold"
+                    className="w-full bg-[#0c0d0f] hairline-border text-gray-100 px-3 py-2 rounded focus:outline-none focus:border-accent font-semibold"
                   >
                     <option value="LOW" className="text-gray-300">⚪ Low Priority</option>
                     <option value="MEDIUM" className="text-blue-400">🔵 Medium Priority</option>
@@ -335,7 +335,7 @@ export default function ProjectsPage() {
                     type="date"
                     value={dueDate}
                     onChange={(e) => setDueDate(e.target.value)}
-                    className="w-full bg-[#0c0d0f] hairline-border text-gray-100 px-3 py-2 rounded focus:outline-none focus:border-[#5e6ad2]"
+                    className="w-full bg-[#0c0d0f] hairline-border text-gray-100 px-3 py-2 rounded focus:outline-none focus:border-accent"
                   />
                 </div>
               </div>
@@ -350,7 +350,7 @@ export default function ProjectsPage() {
                       setDirectLeadUserId('');
                       setSelectedMemberIds([]);
                     }}
-                    className="w-full bg-[#0c0d0f] hairline-border text-gray-100 px-3 py-2 rounded focus:outline-none focus:border-[#5e6ad2]"
+                    className="w-full bg-[#0c0d0f] hairline-border text-gray-100 px-3 py-2 rounded focus:outline-none focus:border-accent"
                   >
                     <option value="">Select Department...</option>
                     {departments
@@ -374,7 +374,7 @@ export default function ProjectsPage() {
                     <select
                       value={directLeadUserId}
                       onChange={(e) => setDirectLeadUserId(e.target.value)}
-                      className="w-full bg-[#0c0d0f] hairline-border text-gray-100 px-3 py-2 rounded focus:outline-none focus:border-[#5e6ad2]"
+                      className="w-full bg-[#0c0d0f] hairline-border text-gray-100 px-3 py-2 rounded focus:outline-none focus:border-accent"
                     >
                       <option value="">Assign Later (Unassigned Lead)</option>
                       {relevantUsers.map((u) => (
@@ -407,7 +407,7 @@ export default function ProjectsPage() {
                                   setSelectedMemberIds((prev) => prev.filter((id) => id !== u.id));
                                 }
                               }}
-                              className="rounded border-gray-700 bg-gray-900 text-[#5e6ad2]"
+                              className="rounded border-gray-700 bg-gray-900 text-accent"
                             />
                             <span>{u.name} ({u.designation || u.role})</span>
                           </label>
@@ -437,7 +437,7 @@ export default function ProjectsPage() {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="px-4 py-1.5 bg-[#5e6ad2] hover:bg-[#4e5ac0] text-white rounded font-medium disabled:opacity-50 flex items-center gap-2 shadow-md"
+                  className="px-4 py-1.5 bg-accent hover:bg-accent-hover text-white rounded font-medium disabled:opacity-50 flex items-center gap-2 shadow-md"
                 >
                   {isSubmitting ? 'Creating Project...' : 'Submit Project Ticket'}
                 </button>

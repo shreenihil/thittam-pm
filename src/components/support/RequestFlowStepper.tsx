@@ -101,7 +101,7 @@ export const RequestFlowStepper: React.FC<RequestFlowStepperProps> = ({ request,
                   isRejected && isCurrent
                     ? 'bg-red-500/20 text-red-400 border border-red-500/30'
                     : isCurrent
-                    ? 'bg-[#5e6ad2]/20 text-[#a5affb] border border-[#5e6ad2]/40 font-semibold'
+                    ? 'bg-accent/20 text-[#a5affb] border border-accent/40 font-semibold'
                     : isPassed
                     ? 'bg-emerald-500/10 text-emerald-400'
                     : 'bg-white/5 text-gray-500'
@@ -122,7 +122,7 @@ export const RequestFlowStepper: React.FC<RequestFlowStepperProps> = ({ request,
     <div className="bg-[#0a0b0d] hairline-border rounded-xl p-3.5 space-y-2">
       <div className="flex items-center justify-between text-[11px]">
         <span className="font-semibold text-gray-300 uppercase tracking-wider flex items-center gap-1.5">
-          <Clock size={12} className="text-[#5e6ad2]" /> Request Authority & Flow Pipeline
+          <Clock size={12} className="text-accent" /> Request Authority & Flow Pipeline
         </span>
         <span className="text-[10px] font-mono text-gray-400">
           Created: {new Date(request.createdAt).toLocaleDateString()}
@@ -142,8 +142,8 @@ export const RequestFlowStepper: React.FC<RequestFlowStepperProps> = ({ request,
             badgeColor = 'border-red-500/30 bg-red-500/10 text-red-300 ring-1 ring-red-500/20';
             iconColor = 'text-red-400';
           } else if (isCurrent) {
-            badgeColor = 'border-[#5e6ad2]/40 bg-[#5e6ad2]/10 text-indigo-200 ring-1 ring-[#5e6ad2]/30';
-            iconColor = 'text-[#5e6ad2]';
+            badgeColor = 'border-accent/40 bg-accent/10 text-primary ring-1 ring-accent/30';
+            iconColor = 'text-accent';
           } else if (isPassed) {
             badgeColor = 'border-emerald-500/20 bg-emerald-500/10 text-emerald-300';
             iconColor = 'text-emerald-400';

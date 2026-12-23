@@ -51,7 +51,7 @@ export default function ResendVerificationPage() {
             <label htmlFor="rv-email" className="text-xs font-semibold text-gray-300 block mb-1">Email Address</label>
             <input id="rv-email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="w-full bg-[#0c0d10] border border-white/10 rounded-xl px-3.5 py-2.5 text-xs text-gray-100" />
           </div>
-          <button type="submit" disabled={loading} className="w-full py-2.5 bg-[#5e6ad2] hover:bg-[#4e5ac0] text-white text-xs font-bold rounded-xl disabled:opacity-50">
+          <button type="submit" disabled={loading} className="w-full py-2.5 bg-accent hover:bg-accent-hover text-white text-xs font-bold rounded-xl disabled:opacity-50">
             {loading ? 'Sending...' : 'Send Verification Link'}
           </button>
         </form>

@@ -105,7 +105,7 @@ export default async function DashboardPage() {
         extraActions={
           <Link
             href="/projects"
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-[#5e6ad2] hover:bg-[#4e5ac0] active:scale-[0.98] text-white text-xs font-semibold rounded-lg shadow-glow-accent transition-all duration-200"
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-accent hover:bg-accent-hover active:scale-[0.98] text-white text-xs font-semibold rounded-lg  transition-all duration-200"
           >
             <FolderKanban size={14} />
             <span>Explore Projects</span>
@@ -116,9 +116,9 @@ export default async function DashboardPage() {
 
       <div className="p-6 md:p-8 space-y-6 max-w-7xl mx-auto animate-fade-in">
         {/* Unlogged Timeline Prompt Banner */}
-        <div className="glass-card rounded-xl p-4 border border-[#5e6ad2]/30 bg-gradient-to-r from-[#5e6ad2]/10 via-[#5e6ad2]/5 to-transparent flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div className="glass-card rounded-md p-4 border border-accent/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3.5">
-            <div className="w-10 h-10 rounded-xl bg-[#5e6ad2]/20 border border-[#5e6ad2]/40 flex items-center justify-center text-[#5e6ad2] shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-accent/20 border border-accent/40 flex items-center justify-center text-accent shrink-0">
               <Clock size={20} />
             </div>
             <div>
@@ -135,7 +135,7 @@ export default async function DashboardPage() {
           </div>
           <Link
             href="/projects"
-            className="px-3.5 py-2 bg-[#5e6ad2] hover:bg-[#4e5ac0] text-white text-xs font-semibold rounded-lg transition-all shadow-sm shrink-0 interactive-hover"
+            className="px-3.5 py-2 bg-accent hover:bg-accent-hover text-white text-xs font-semibold rounded-lg transition-all shadow-sm shrink-0 interactive-hover"
           >
             Log Progress Now
           </Link>
@@ -145,10 +145,10 @@ export default async function DashboardPage() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {/* Active Projects */}
           <div className="glass-card rounded-xl p-5 relative overflow-hidden group">
-            <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#5e6ad2] to-indigo-400 opacity-80" />
+            <div className="absolute top-0 left-0 right-0 h-0.5 bg-accent" />
             <div className="flex items-center justify-between text-xs text-gray-400 mb-3">
               <span className="font-medium tracking-wide uppercase text-[11px]">Active Initiatives</span>
-              <div className="p-2 rounded-lg bg-[#5e6ad2]/15 text-[#5e6ad2] group-hover:scale-110 transition-transform">
+              <div className="p-2 rounded-lg bg-accent/15 text-accent group-hover:scale-110 transition-transform">
                 <FolderKanban size={16} />
               </div>
             </div>
@@ -228,7 +228,7 @@ export default async function DashboardPage() {
             <div className="glass-card rounded-2xl p-6 space-y-5 border border-white/10 shadow-card-elevated">
               <div className="flex items-center justify-between pb-3 border-b border-white/5">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-7 h-7 rounded-lg bg-[#5e6ad2]/20 flex items-center justify-center text-[#5e6ad2]">
+                  <div className="w-7 h-7 rounded-lg bg-accent/20 flex items-center justify-center text-accent">
                     <Layers size={15} />
                   </div>
                   <div>
@@ -240,7 +240,7 @@ export default async function DashboardPage() {
                 </div>
                 <Link
                   href="/projects"
-                  className="text-xs text-[#5e6ad2] hover:text-[#4e5ac0] font-medium flex items-center gap-1 transition-colors"
+                  className="text-xs text-accent hover:text-[#4e5ac0] font-medium flex items-center gap-1 transition-colors"
                 >
                   <span>View full board</span>
                   <ArrowRight size={12} />
@@ -256,7 +256,7 @@ export default async function DashboardPage() {
                     >
                       <div className="space-y-1 max-w-[65%]">
                         <div className="flex items-center gap-2">
-                          <span className="font-mono text-[#5e6ad2] font-semibold text-[11px] px-1.5 py-0.5 rounded bg-[#5e6ad2]/10">
+                          <span className="font-mono text-accent font-semibold text-[11px] px-1.5 py-0.5 rounded bg-accent/10">
                             {t.taskNumber}
                           </span>
                           <span className="font-medium text-gray-100 truncate group-hover:text-white">
@@ -293,7 +293,7 @@ export default async function DashboardPage() {
                     <CheckCircle2 size={18} />
                   </div>
                   <p>No active tasks assigned to your account right now.</p>
-                  <Link href="/projects" className="text-[#5e6ad2] hover:underline block text-[11px]">
+                  <Link href="/projects" className="text-accent hover:underline block text-[11px]">
                     Browse projects & assign yourself
                   </Link>
                 </div>
@@ -350,7 +350,7 @@ export default async function DashboardPage() {
           <div className="glass-card rounded-2xl p-6 space-y-5 border border-white/10 shadow-card-elevated">
             <div className="flex items-center justify-between pb-3 border-b border-white/5">
               <div className="flex items-center gap-2">
-                <div className="w-7 h-7 rounded-lg bg-[#5e6ad2]/20 flex items-center justify-center text-[#5e6ad2]">
+                <div className="w-7 h-7 rounded-lg bg-accent/20 flex items-center justify-center text-accent">
                   <TrendingUp size={15} />
                 </div>
                 <h3 className="text-sm font-semibold text-gray-100 tracking-tight">
@@ -370,7 +370,7 @@ export default async function DashboardPage() {
                   className="p-3 bg-[#0e1014] border border-white/5 rounded-xl text-xs space-y-1.5 hover:border-white/15 transition-all"
                 >
                   <div className="flex items-center justify-between text-[11px] text-gray-400">
-                    <span className="font-mono text-[#5e6ad2] uppercase font-semibold text-[10px] px-1.5 py-0.2 rounded bg-[#5e6ad2]/10">
+                    <span className="font-mono text-accent uppercase font-semibold text-[10px] px-1.5 py-0.2 rounded bg-accent/10">
                       {act.entityType}
                     </span>
                     <span className="text-gray-500 font-mono text-[10px]">
@@ -393,7 +393,7 @@ export default async function DashboardPage() {
                   href="/activity-log"
                   className="w-full py-2 bg-white/5 hover:bg-white/10 text-gray-300 hover:text-white text-xs font-medium rounded-lg flex items-center justify-center gap-1.5 transition-colors"
                 >
-                  <Activity size={13} className="text-[#5e6ad2]" />
+                  <Activity size={13} className="text-accent" />
                   <span>View Organization Audit Logs</span>
                 </Link>
               </div>

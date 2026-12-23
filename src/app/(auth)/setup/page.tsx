@@ -57,7 +57,7 @@ export default function OwnerSetupPage() {
         <div className="w-full max-w-md glass-panel rounded-2xl p-8 border border-white/10 text-center space-y-3">
           <h1 className="text-lg font-bold text-white">Setup Already Completed</h1>
           <p className="text-xs text-gray-400">This workspace already has an owner account. Owner Setup Wizard is permanently locked.</p>
-          <Link href="/login" className="inline-block px-4 py-2 bg-[#5e6ad2] text-white text-xs font-bold rounded-xl">Go to Sign In</Link>
+          <Link href="/login" className="inline-block px-4 py-2 bg-accent text-white text-xs font-bold rounded-xl">Go to Sign In</Link>
         </div>
       </div>
     );
@@ -96,14 +96,14 @@ export default function OwnerSetupPage() {
             <PasswordStrengthMeter password={password} />
           </div>
           <label className="flex items-start gap-2 text-[11px] text-gray-300">
-            <input type="checkbox" checked={termsAccepted} onChange={(e) => setTermsAccepted(e.target.checked)} className="mt-0.5 accent-[#5e6ad2]" />
+            <input type="checkbox" checked={termsAccepted} onChange={(e) => setTermsAccepted(e.target.checked)} className="mt-0.5 accent-accent" />
             <span>I accept the Terms of Service.</span>
           </label>
           <label className="flex items-start gap-2 text-[11px] text-gray-300">
-            <input type="checkbox" checked={privacyAccepted} onChange={(e) => setPrivacyAccepted(e.target.checked)} className="mt-0.5 accent-[#5e6ad2]" />
+            <input type="checkbox" checked={privacyAccepted} onChange={(e) => setPrivacyAccepted(e.target.checked)} className="mt-0.5 accent-accent" />
             <span>I acknowledge the Privacy Policy.</span>
           </label>
-          <button type="submit" disabled={loading} className="w-full py-2.5 bg-[#5e6ad2] hover:bg-[#4e5ac0] text-white text-xs font-bold rounded-xl disabled:opacity-50">
+          <button type="submit" disabled={loading} className="w-full py-2.5 bg-accent hover:bg-accent-hover text-white text-xs font-bold rounded-xl disabled:opacity-50">
             {loading ? 'Creating owner...' : 'Initialize Workspace Owner'}
           </button>
         </form>

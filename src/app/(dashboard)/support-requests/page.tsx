@@ -247,7 +247,7 @@ export default function SupportRequestsPage() {
               onClick={() => setActiveTab('team_lead')}
               className={`py-3 flex items-center gap-2 border-b-2 transition-colors whitespace-nowrap ${
                 activeTab === 'team_lead'
-                  ? 'border-[#5e6ad2] text-white font-semibold'
+                  ? 'border-accent text-white font-semibold'
                   : 'border-transparent hover:text-gray-200'
               }`}
             >
@@ -261,7 +261,7 @@ export default function SupportRequestsPage() {
               onClick={() => setActiveTab('review')}
               className={`py-3 flex items-center gap-2 border-b-2 transition-colors whitespace-nowrap ${
                 activeTab === 'review'
-                  ? 'border-[#5e6ad2] text-white font-semibold'
+                  ? 'border-accent text-white font-semibold'
                   : 'border-transparent hover:text-gray-200'
               }`}
             >
@@ -275,7 +275,7 @@ export default function SupportRequestsPage() {
               onClick={() => setActiveTab('escalated')}
               className={`py-3 flex items-center gap-2 border-b-2 transition-colors whitespace-nowrap ${
                 activeTab === 'escalated'
-                  ? 'border-[#5e6ad2] text-white font-semibold'
+                  ? 'border-accent text-white font-semibold'
                   : 'border-transparent hover:text-gray-200'
               }`}
             >
@@ -289,7 +289,7 @@ export default function SupportRequestsPage() {
               onClick={() => setActiveTab('dept_transfers')}
               className={`py-3 flex items-center gap-2 border-b-2 transition-colors whitespace-nowrap ${
                 activeTab === 'dept_transfers'
-                  ? 'border-[#5e6ad2] text-white font-semibold'
+                  ? 'border-accent text-white font-semibold'
                   : 'border-transparent hover:text-gray-200'
               }`}
             >
@@ -302,7 +302,7 @@ export default function SupportRequestsPage() {
             onClick={() => setActiveTab('response')}
             className={`py-3 flex items-center gap-2 border-b-2 transition-colors whitespace-nowrap ${
               activeTab === 'response'
-                ? 'border-[#5e6ad2] text-white font-semibold'
+                ? 'border-accent text-white font-semibold'
                 : 'border-transparent hover:text-gray-200'
             }`}
           >
@@ -314,7 +314,7 @@ export default function SupportRequestsPage() {
             onClick={() => setActiveTab('sent')}
             className={`py-3 flex items-center gap-2 border-b-2 transition-colors whitespace-nowrap ${
               activeTab === 'sent'
-                ? 'border-[#5e6ad2] text-white font-semibold'
+                ? 'border-accent text-white font-semibold'
                 : 'border-transparent hover:text-gray-200'
             }`}
           >
@@ -359,7 +359,7 @@ export default function SupportRequestsPage() {
                             {r.project && (
                               <Link
                                 href={`/projects/${r.project.id}`}
-                                className="font-mono text-xs text-[#5e6ad2] font-semibold hover:underline"
+                                className="font-mono text-xs text-accent font-semibold hover:underline"
                               >
                                 {r.project.projectNumber} — {r.project.title}
                               </Link>
@@ -378,7 +378,7 @@ export default function SupportRequestsPage() {
                               setSelectedReq(r);
                               setActionType('TEAM_LEAD_FORWARD_USER');
                             }}
-                            className="px-3 py-1.5 bg-[#5e6ad2] hover:bg-[#4e5ac0] text-white text-xs font-medium rounded-lg transition-colors flex items-center gap-1"
+                            className="px-3 py-1.5 bg-accent hover:bg-accent-hover text-white text-xs font-medium rounded-lg transition-colors flex items-center gap-1"
                           >
                             <CheckCircle2 size={14} /> Assign Colleague
                           </button>
@@ -450,7 +450,7 @@ export default function SupportRequestsPage() {
                             {r.project && (
                               <Link
                                 href={`/projects/${r.project.id}`}
-                                className="font-mono text-xs text-[#5e6ad2] font-semibold hover:underline"
+                                className="font-mono text-xs text-accent font-semibold hover:underline"
                               >
                                 {r.project.projectNumber} — {r.project.title}
                               </Link>
@@ -475,7 +475,7 @@ export default function SupportRequestsPage() {
                               setSelectedReq(r);
                               setActionType('HOD_FORWARD');
                             }}
-                            className="px-3 py-1.5 bg-[#5e6ad2] hover:bg-[#4e5ac0] text-white text-xs font-medium rounded-lg transition-colors flex items-center gap-1"
+                            className="px-3 py-1.5 bg-accent hover:bg-accent-hover text-white text-xs font-medium rounded-lg transition-colors flex items-center gap-1"
                           >
                             <CheckCircle2 size={14} /> Approve & Forward
                           </button>
@@ -542,7 +542,7 @@ export default function SupportRequestsPage() {
                               <ShieldAlert size={10} /> Escalated to Admin
                             </span>
                             {r.project && (
-                              <Link href={`/projects/${r.project.id}`} className="font-mono text-xs text-[#5e6ad2] font-semibold hover:underline">
+                              <Link href={`/projects/${r.project.id}`} className="font-mono text-xs text-accent font-semibold hover:underline">
                                 {r.project.projectNumber} — {r.project.title}
                               </Link>
                             )}
@@ -556,7 +556,7 @@ export default function SupportRequestsPage() {
                               setSelectedReq(r);
                               setActionType('ADMIN_FORWARD');
                             }}
-                            className="px-3 py-1.5 bg-[#5e6ad2] hover:bg-[#4e5ac0] text-white text-xs font-medium rounded-lg transition-colors flex items-center gap-1"
+                            className="px-3 py-1.5 bg-accent hover:bg-accent-hover text-white text-xs font-medium rounded-lg transition-colors flex items-center gap-1"
                           >
                             <CheckCircle2 size={14} /> Assign & Forward User
                           </button>
@@ -675,7 +675,7 @@ export default function SupportRequestsPage() {
                       <div className="flex items-start justify-between">
                         <div className="space-y-1">
                           {r.project && (
-                            <Link href={`/projects/${r.project.id}`} className="font-mono text-xs text-[#5e6ad2] font-semibold hover:underline">
+                            <Link href={`/projects/${r.project.id}`} className="font-mono text-xs text-accent font-semibold hover:underline">
                               {r.project.projectNumber} — {r.project.title}
                             </Link>
                           )}
@@ -688,7 +688,7 @@ export default function SupportRequestsPage() {
                               setSelectedReq(r);
                               setActionType('USER_ACCEPT');
                             }}
-                            className="px-3 py-1.5 bg-[#5e6ad2] hover:bg-[#4e5ac0] text-white text-xs font-medium rounded-lg transition-colors flex items-center gap-1"
+                            className="px-3 py-1.5 bg-accent hover:bg-accent-hover text-white text-xs font-medium rounded-lg transition-colors flex items-center gap-1"
                           >
                             <CheckCircle2 size={14} /> Accept & Join Team
                           </button>
@@ -728,7 +728,7 @@ export default function SupportRequestsPage() {
                           {r.kind === 'ISSUE_ESCALATION' ? 'Issue' : 'People Help'}
                         </span>
                         {r.project && (
-                          <Link href={`/projects/${r.project.id}`} className="font-mono font-semibold text-[#5e6ad2]">
+                          <Link href={`/projects/${r.project.id}`} className="font-mono font-semibold text-accent">
                             {r.project.projectNumber} — {r.project.title}
                           </Link>
                         )}
@@ -765,7 +765,7 @@ export default function SupportRequestsPage() {
                   <select
                     value={assignUserId}
                     onChange={(e) => setAssignUserId(e.target.value)}
-                    className="w-full bg-[#0c0d0f] hairline-border text-gray-100 px-3 py-2 rounded focus:outline-none focus:border-[#5e6ad2]"
+                    className="w-full bg-[#0c0d0f] hairline-border text-gray-100 px-3 py-2 rounded focus:outline-none focus:border-accent"
                   >
                     <option value="">Select Team Member...</option>
                     {deptUsers.map((u) => (
@@ -804,7 +804,7 @@ export default function SupportRequestsPage() {
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-1.5 bg-[#5e6ad2] hover:bg-[#4e5ac0] text-white rounded font-medium"
+                  className="px-4 py-1.5 bg-accent hover:bg-accent-hover text-white rounded font-medium"
                 >
                   Confirm Action
                 </button>
@@ -820,7 +820,7 @@ export default function SupportRequestsPage() {
           <div className="w-full max-w-md bg-[#101114] hairline-border rounded-xl p-6 space-y-4 shadow-2xl">
             <div className="flex items-center justify-between hairline-b pb-3">
               <h2 className="text-sm font-semibold text-gray-100 flex items-center gap-2">
-                <HelpCircle size={16} className="text-[#5e6ad2]" />
+                <HelpCircle size={16} className="text-accent" />
                 {kind === 'ISSUE_ESCALATION' ? 'Raise Issue / Obstacle Escalation' : 'Request Colleague / Department Help'}
               </h2>
               <button onClick={() => setIsCreateModalOpen(false)} className="p-1 text-gray-400 hover:text-white rounded">
@@ -876,7 +876,7 @@ export default function SupportRequestsPage() {
                     setTargetDeptId(e.target.value);
                     setTargetUserId('');
                   }}
-                  className="w-full bg-[#0c0d0f] hairline-border text-gray-100 px-3 py-2 rounded focus:outline-none focus:border-[#5e6ad2]"
+                  className="w-full bg-[#0c0d0f] hairline-border text-gray-100 px-3 py-2 rounded focus:outline-none focus:border-accent"
                 >
                   <option value="">Select Department...</option>
                   {departments
@@ -896,7 +896,7 @@ export default function SupportRequestsPage() {
                   <select
                     value={targetUserId}
                     onChange={(e) => setTargetUserId(e.target.value)}
-                    className="w-full bg-[#0c0d0f] hairline-border text-gray-100 px-3 py-2 rounded focus:outline-none focus:border-[#5e6ad2]"
+                    className="w-full bg-[#0c0d0f] hairline-border text-gray-100 px-3 py-2 rounded focus:outline-none focus:border-accent"
                   >
                     <option value="">Route to Team Lead / HOD for triage</option>
                     {deptUsers.filter(u => u.departmentId === targetDeptId && u.id !== currentUser?.id).map((u) => (
@@ -927,7 +927,7 @@ export default function SupportRequestsPage() {
                 <select
                   value={urgency}
                   onChange={(e) => setUrgency(e.target.value)}
-                  className="w-full bg-[#0c0d0f] hairline-border text-gray-100 px-3 py-2 rounded focus:outline-none focus:border-[#5e6ad2]"
+                  className="w-full bg-[#0c0d0f] hairline-border text-gray-100 px-3 py-2 rounded focus:outline-none focus:border-accent"
                 >
                   <option value="NORMAL">Normal Urgency</option>
                   <option value="HIGH">High Urgency</option>
@@ -943,7 +943,7 @@ export default function SupportRequestsPage() {
                   value={reason}
                   onChange={(e) => setReason(e.target.value)}
                   placeholder="Describe the domain assistance, resources, or guidance needed..."
-                  className="w-full bg-[#0c0d0f] hairline-border text-gray-100 p-3 rounded focus:outline-none focus:border-[#5e6ad2]"
+                  className="w-full bg-[#0c0d0f] hairline-border text-gray-100 p-3 rounded focus:outline-none focus:border-accent"
                 />
               </div>
 
@@ -958,7 +958,7 @@ export default function SupportRequestsPage() {
                 <button
                   type="submit"
                   disabled={isSubmittingCreate}
-                  className="px-4 py-1.5 bg-[#5e6ad2] hover:bg-[#4e5ac0] text-white rounded font-medium disabled:opacity-50"
+                  className="px-4 py-1.5 bg-accent hover:bg-accent-hover text-white rounded font-medium disabled:opacity-50"
                 >
                   {isSubmittingCreate ? 'Submitting...' : 'Submit Support Request'}
                 </button>

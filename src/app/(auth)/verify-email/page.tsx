@@ -49,7 +49,7 @@ function VerifyEmailContent() {
         <p className="text-xs text-gray-300">{message}</p>
 
         <div className="flex items-center justify-center gap-3 pt-2 text-xs">
-          <Link href="/login" className="px-4 py-2 rounded-xl bg-[#5e6ad2] text-white font-bold">Go to Sign In</Link>
+          <Link href="/login" className="px-4 py-2 rounded-xl bg-accent text-white font-bold">Go to Sign In</Link>
           {status === 'error' && (
             <Link href="/resend-verification" className="px-4 py-2 rounded-xl bg-white/5 border border-white/10 text-gray-200 font-semibold">
               Resend Link

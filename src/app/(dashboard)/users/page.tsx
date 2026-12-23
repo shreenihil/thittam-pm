@@ -328,7 +328,7 @@ export default function UsersPage() {
             onClick={() => setActiveTab('all')}
             className={`py-3 flex items-center gap-2 border-b-2 transition-colors ${
               activeTab === 'all'
-                ? 'border-[#5e6ad2] text-white font-semibold'
+                ? 'border-accent text-white font-semibold'
                 : 'border-transparent hover:text-gray-200'
             }`}
           >
@@ -340,7 +340,7 @@ export default function UsersPage() {
               onClick={() => setActiveTab('unassigned')}
               className={`py-3 flex items-center gap-2 border-b-2 transition-colors ${
                 activeTab === 'unassigned'
-                  ? 'border-[#5e6ad2] text-white font-semibold'
+                  ? 'border-accent text-white font-semibold'
                   : 'border-transparent hover:text-gray-200'
               }`}
             >
@@ -610,7 +610,7 @@ export default function UsersPage() {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="px-4 py-1.5 bg-[#5e6ad2] text-white rounded font-medium disabled:opacity-50"
+                  className="px-4 py-1.5 bg-accent text-white rounded font-medium disabled:opacity-50"
                 >
                   {isSubmitting ? 'Creating...' : 'Create Account'}
                 </button>
@@ -732,7 +732,7 @@ export default function UsersPage() {
                 <button
                   type="submit"
                   disabled={isSubmittingEdit}
-                  className="px-4 py-1.5 bg-[#5e6ad2] text-white rounded font-medium disabled:opacity-50"
+                  className="px-4 py-1.5 bg-accent text-white rounded font-medium disabled:opacity-50"
                 >
                   {isSubmittingEdit ? 'Saving...' : 'Save Changes'}
                 </button>
@@ -812,7 +812,7 @@ export default function UsersPage() {
                 <button
                   type="submit"
                   disabled={isSubmittingTransfer}
-                  className="px-4 py-1.5 bg-[#5e6ad2] text-white rounded font-medium disabled:opacity-50"
+                  className="px-4 py-1.5 bg-accent text-white rounded font-medium disabled:opacity-50"
                 >
                   {isSubmittingTransfer ? 'Submitting...' : 'Submit Transfer Request'}
                 </button>
