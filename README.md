@@ -119,6 +119,26 @@ AUTH_BACKEND_ADAPTER=custom-rest CUSTOM_AUTH_API_URL=http://127.0.0.1:4100 npm r
 - **LAN / HTTP Access:** Set `ALLOWED_ORIGINS=http://<LAN_IP>:3000` in `.env`. Note: on non-HTTPS LAN origins, browsers restrict Service Workers, WebAuthn/passkeys, and `navigator.clipboard` (Thittam automatically degrades clipboard copy and skips SW registration). Use HTTPS via Caddy/Nginx/Cloudflare Tunnel for full PWA features.
 - **Testing:** Run `npx tsx scripts/test_compat_suite.ts` (unit checks) and `node scripts/playwright_compat_matrix.mjs` (viewport matrix when Playwright browsers are installed).
 
+---
+
+## 🎨 Design System
+
+- **Direction:** *Calm, dense, trustworthy data tool* — flat border-first surfaces, zero glassmorphism/glow, crisp `2px/4px/6px` radii, and tabular numerals.
+- **3-Tier Tokens:** Primitive → Semantic → Component OKLCH variables in [`src/styles/tokens.css`](src/styles/tokens.css) and [`tokens.dtcg.json`](tokens.dtcg.json), anchored on **mineral teal (`185°`)**.
+- **Themes & Density:** Separately crafted `dark` (default), `light`, and `high-contrast` themes plus `compact` (default) / `comfortable` density toggles persisted safely per user.
+- **Self-Hosted Typography:** Zero external font CDNs; metric-matched grotesque/humanist + mono stacks.
+- **Automated Token Audit:** Run `npm run audit:tokens` (`scripts/audit_design_tokens.mjs`).
+
+## 🏢 Enterprise Readiness
+
+| Surface | Path | Controls / Evidence |
+| --- | --- | --- |
+| Trust Center | `/trust` | SOC 2 / ISO 27001 controls map (with plain certification disclaimer), RPO/RTO, AI policy, subprocessors |
+| Accessibility & VPAT | `/accessibility` | WCAG 2.2 AA conformance summary and VPAT-ready template |
+| Governance Console | `/admin/enterprise` | SSO (SAML/OIDC), SCIM, MFA policy, IP allowlist, SIEM webhook, retention, legal hold, integration revoke, brand hue contrast guard, Jira/Asana/Trello/CSV dry-run importer |
+| Audit Export | `/api/admin/audit-export` | Formula-safe CSV & JSON exports of `AuthAuditLog` + `ActivityLog` |
+| Registration Console | `/admin/registration` | Invite-only / allowlist / open modes, 24h single-use invites, approval queue, hash-chain integrity check |
+
 ### People Support System
 - **Support requests** — Employees can raise support requests (HR, Admin, or department-specific)
 - **Escalation pipeline** — Requests route through Team Lead → HOD → Admin based on type
