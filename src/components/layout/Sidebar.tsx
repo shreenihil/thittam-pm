@@ -68,6 +68,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
     { label: 'Support Requests', href: '/support-requests', icon: <HelpCircle size={16} /> },
     ...(isElevated ? [{ label: 'Activity Log', href: '/activity-log', icon: <History size={16} /> }] : []),
     ...(user.role === 'ADMIN' ? [{ label: 'Registration', href: '/admin/registration', icon: <Users size={16} /> }] : []),
+    ...(user.role === 'ADMIN' ? [{ label: 'Enterprise', href: '/admin/enterprise', icon: <Building size={16} /> }] : []),
+    { label: 'Trust Center', href: '/trust', icon: <CheckSquare size={16} /> },
     {
       label: 'Notifications',
       href: '/notifications',
