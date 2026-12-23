@@ -91,10 +91,10 @@ export async function decryptLocalProfile(blob: EncryptedVaultBlob, passphrase: 
   return JSON.parse(new TextDecoder().decode(plain)) as LocalVaultProfile;
 }
 
+import { setSafeStorageItem } from '@/lib/compat';
+
 export async function createAndSaveLocalVault(profile: LocalVaultProfile, passphrase: string): Promise<EncryptedVaultBlob> {
   const blob = await encryptLocalProfile(profile, passphrase);
-  if (typeof window !== 'undefined' && window.localStorage) {
-    window.localStorage.setItem(LOCAL_VAULT_STORAGE_KEY, JSON.stringify(blob));
-  }
+  setSafeStorageItem(LOCAL_VAULT_STORAGE_KEY, JSON.stringify(blob), 'local');
   return blob;
 }

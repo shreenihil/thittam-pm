@@ -17,11 +17,13 @@ export const TaskGanttView: React.FC<TaskGanttViewProps> = ({ tasks, onSelectTas
   const totalDays = 30;
 
   return (
-    <div className="bg-[#101114] hairline-border rounded-xl p-4 overflow-x-auto shadow-sm">
+    <div className="bg-[#101114] hairline-border rounded-xl p-4 shadow-sm space-y-2">
+      <p className="text-[11px] text-gray-400 sm:hidden">Swipe horizontally to pan task timeline</p>
+      <div className="overflow-x-auto touch-pan-x">
       <div className="min-w-[800px] relative">
         {/* Timeline Header */}
         <div className="flex border-b border-white/10 pb-2 mb-4 text-xs font-semibold text-gray-400">
-          <div className="w-72 shrink-0 px-2">Task Title & Assignee</div>
+          <div className="w-56 sm:w-72 shrink-0 px-2 sticky left-0 bg-[#101114] z-10">Task Title & Assignee</div>
           <div className="flex-1 grid grid-cols-6 text-center border-l border-white/5">
             <div>Sep 01 - 05</div>
             <div>Sep 06 - 10</div>
@@ -83,6 +85,7 @@ export const TaskGanttView: React.FC<TaskGanttViewProps> = ({ tasks, onSelectTas
             );
           })}
         </div>
+      </div>
       </div>
     </div>
   );

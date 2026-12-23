@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import { ShieldCheck, MailPlus, Copy, CheckCircle2, AlertCircle, Trash2 } from 'lucide-react';
+import { copyTextSafely } from '@/lib/compat';
 
 interface RegSettings {
   registrationMode: 'invite-only' | 'allowlist' | 'open';
@@ -192,7 +193,7 @@ export default function AdminRegistrationPage() {
           {createdInviteUrl && (
             <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-[11px] flex items-center justify-between gap-2">
               <span className="font-mono text-emerald-200 truncate">{createdInviteUrl}</span>
-              <button type="button" onClick={() => { void navigator.clipboard.writeText(createdInviteUrl); notify('ok', 'Invite URL copied.'); }} className="shrink-0 inline-flex items-center gap-1 px-2 py-1 rounded bg-white/10 text-white">
+              <button type="button" onClick={async () => { const ok = await copyTextSafely(createdInviteUrl); notify(ok ? 'ok' : 'err', ok ? 'Invite URL copied.' : 'Copy blocked — select and copy manually.'); }} className="shrink-0 inline-flex items-center gap-1 px-2 py-1 rounded bg-white/10 text-white">
                 <Copy size={12} /> Copy
               </button>
             </div>

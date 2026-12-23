@@ -17,11 +17,13 @@ export const PortfolioGanttView: React.FC<PortfolioGanttViewProps> = ({ projects
   const months = ['Aug 2026', 'Sep 2026', 'Oct 2026', 'Nov 2026'];
 
   return (
-    <div className="bg-[#101114] hairline-border rounded-xl p-4 overflow-x-auto shadow-sm">
+    <div className="bg-[#101114] hairline-border rounded-xl p-4 shadow-sm space-y-2">
+      <p className="text-[11px] text-gray-400 sm:hidden">Swipe horizontally to pan timeline</p>
+      <div className="overflow-x-auto touch-pan-x">
       <div className="min-w-[850px]">
         {/* Gantt Header Months */}
         <div className="flex border-b border-white/10 pb-2 mb-4 text-xs font-semibold text-gray-400">
-          <div className="w-64 shrink-0 px-2">Project & Deliverable</div>
+          <div className="w-56 sm:w-64 shrink-0 px-2 sticky left-0 bg-[#101114] z-10">Project & Deliverable</div>
           <div className="flex-1 grid grid-cols-4 text-center">
             {months.map((m) => (
               <div key={m} className="border-l border-white/5">
@@ -107,6 +109,7 @@ export const PortfolioGanttView: React.FC<PortfolioGanttViewProps> = ({ projects
             );
           })}
         </div>
+      </div>
       </div>
     </div>
   );

@@ -8,6 +8,8 @@ import {
   useSensor,
   useSensors,
   PointerSensor,
+  TouchSensor,
+  KeyboardSensor,
   useDroppable,
   useDraggable,
 } from '@dnd-kit/core';
@@ -28,7 +30,7 @@ const COLUMNS = [
   { id: 'COMPLETED', label: 'Completed' },
 ];
 
-function KanbanCard({ project }: { project: any }) {
+function KanbanCard({ project, onMove }: { project: any; onMove?: (id: string, status: string) => void }) {
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
     id: project.id,
     data: { project },
@@ -50,7 +52,7 @@ function KanbanCard({ project }: { project: any }) {
       style={style}
       {...listeners}
       {...attributes}
-      className="p-3.5 bg-[#101114] hairline-border hover:border-gray-600 rounded-lg shadow-sm cursor-grab active:cursor-grabbing transition-colors space-y-2.5 group"
+      className="perf-cv-auto p-3.5 bg-[#101114] hairline-border hover:border-gray-600 rounded-lg shadow-sm cursor-grab active:cursor-grabbing transition-colors space-y-2.5 group touch-pan-y"
     >
       <div className="flex items-center justify-between">
         <span className="font-mono text-xs font-semibold text-[#5e6ad2]">
@@ -94,11 +96,32 @@ function KanbanCard({ project }: { project: any }) {
           </span>
         )}
       </div>
+
+      {/* Keyboard & touch non-drag alternative */}
+      {onMove && (
+        <div onPointerDown={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()} className="pt-1">
+          <label className="sr-only" htmlFor={`move-${project.id}`}>Move {project.projectNumber} to column</label>
+          <select
+            id={`move-${project.id}`}
+            value={project.status}
+            onChange={(e) => {
+              if (e.target.value !== project.status) {
+                onMove(project.id, e.target.value);
+              }
+            }}
+            className="w-full bg-[#0b0c0e] border border-white/10 rounded-md px-2 py-1 text-[11px] text-gray-300 focus:outline-none focus:border-[#5e6ad2]"
+          >
+            {COLUMNS.map((c) => (
+              <option key={c.id} value={c.id}>Move to: {c.label}</option>
+            ))}
+          </select>
+        </div>
+      )}
     </div>
   );
 }
 
-function KanbanColumn({ col, projects }: { col: any; projects: any[] }) {
+function KanbanColumn({ col, projects, onMove }: { col: any; projects: any[]; onMove: (id: string, status: string) => void }) {
   const { setNodeRef } = useDroppable({
     id: col.id,
   });
@@ -106,7 +129,7 @@ function KanbanColumn({ col, projects }: { col: any; projects: any[] }) {
   return (
     <div
       ref={setNodeRef}
-      className="flex-1 min-w-[260px] bg-[#0c0d0f] hairline-border rounded-xl p-3 flex flex-col h-[calc(100vh-180px)]"
+      className="flex-1 min-w-[min(85vw,280px)] snap-start bg-[#0c0d0f] hairline-border rounded-xl p-3 flex flex-col h-kanban-safe"
     >
       <div className="flex items-center justify-between pb-3 hairline-b mb-3">
         <div className="flex items-center gap-2">
@@ -120,7 +143,7 @@ function KanbanColumn({ col, projects }: { col: any; projects: any[] }) {
 
       <div className="flex-1 overflow-y-auto space-y-2.5 pr-1">
         {projects.map((p) => (
-          <KanbanCard key={p.id} project={p} />
+          <KanbanCard key={p.id} project={p} onMove={onMove} />
         ))}
       </div>
     </div>
@@ -135,10 +158,12 @@ export const ProjectKanbanView: React.FC<ProjectKanbanViewProps> = ({
 
   const sensors = useSensors(
     useSensor(PointerSensor, {
-      activationConstraint: {
-        distance: 5,
-      },
-    })
+      activationConstraint: { distance: 6 },
+    }),
+    useSensor(TouchSensor, {
+      activationConstraint: { delay: 200, tolerance: 8 },
+    }),
+    useSensor(KeyboardSensor)
   );
 
   const handleDragEnd = (event: any) => {
@@ -159,10 +184,10 @@ export const ProjectKanbanView: React.FC<ProjectKanbanViewProps> = ({
 
   return (
     <DndContext sensors={sensors} onDragStart={(e) => setActiveDragId(e.active.id as string)} onDragEnd={handleDragEnd}>
-      <div className="flex gap-4 overflow-x-auto pb-4">
+      <div className="flex gap-4 overflow-x-auto pb-4 snap-x snap-mandatory">
         {COLUMNS.map((col) => {
           const colProjects = projects.filter((p) => p.status === col.id);
-          return <KanbanColumn key={col.id} col={col} projects={colProjects} />;
+          return <KanbanColumn key={col.id} col={col} projects={colProjects} onMove={onProjectStatusChange} />;
         })}
       </div>
 
