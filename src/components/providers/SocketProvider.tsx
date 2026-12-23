@@ -37,14 +37,17 @@ export function SocketProvider({ children }: { children: React.ReactNode }) {
   const eventListenersRef = useRef<Map<string, Set<(data: any) => void>>>(new Map());
 
   useEffect(() => {
-    // Initialize socket connection
+    // Initialize socket connection with WebSocket -> HTTP long-polling fallback for firewalls/proxies
     const socketInstance = io({
       withCredentials: true,
       autoConnect: true,
+      transports: ['websocket', 'polling'],
+      upgrade: true,
       reconnection: true,
       reconnectionAttempts: Infinity,
       reconnectionDelay: 1000,
-      reconnectionDelayMax: 5000,
+      reconnectionDelayMax: 10000,
+      randomizationFactor: 0.5,
     });
 
     socketInstance.on('connect', () => {
@@ -72,7 +75,26 @@ export function SocketProvider({ children }: { children: React.ReactNode }) {
 
     setSocket(socketInstance);
 
+    const handleResume = () => {
+      if (document.visibilityState === 'visible' && navigator.onLine && !socketInstance.connected) {
+        socketInstance.connect();
+      }
+    };
+    const handleOnline = () => {
+      if (!socketInstance.connected) socketInstance.connect();
+    };
+    const handleOffline = () => {
+      setIsConnected(false);
+    };
+
+    document.addEventListener('visibilitychange', handleResume);
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+
     return () => {
+      document.removeEventListener('visibilitychange', handleResume);
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
       if (currentProjectRef.current) {
         socketInstance.emit('leave:project', currentProjectRef.current);
       }

@@ -2,6 +2,14 @@
   "name": "thittam",
   "version": "2.0.0",
   "private": true,
+  "browserslist": [
+    "defaults",
+    "last 2 versions",
+    "> 0.5%",
+    "not dead",
+    "iOS >= 15",
+    "Android >= 9"
+  ],
   "scripts": {
     "dev": "node server.js",
     "build": "next build",

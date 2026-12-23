@@ -196,3 +196,183 @@ body {
     radial-gradient(circle at 85% 85%, rgba(16, 185, 129, 0.04) 0%, transparent 40%);
 }
 
+/* ============================================================================
+ * Universal Compatibility, Accessibility, Safe-Area, Print & Performance Layer
+ * ============================================================================ */
+
+:root {
+  color-scheme: dark light;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --text-fluid-sm: clamp(0.8125rem, 0.78rem + 0.15vw, 0.875rem);
+  --text-fluid-base: clamp(0.9375rem, 0.9rem + 0.2vw, 1.05rem);
+  --text-fluid-lg: clamp(1.125rem, 1rem + 0.5vw, 1.5rem);
+  --text-fluid-xl: clamp(1.375rem, 1.1rem + 1vw, 2rem);
+}
+
+/* CJK / Indic / RTL-friendly font fallback stack & logical box defaults */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  overflow-x: clip;
+}
+
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding-block-start: var(--safe-top);
+  padding-inline-end: var(--safe-right);
+  padding-block-end: var(--safe-bottom);
+  padding-inline-start: var(--safe-left);
+  overflow-wrap: break-word;
+  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+    'Noto Sans', 'Noto Sans Tamil', 'Noto Sans Devanagari', 'Noto Sans SC', 'Noto Sans JP', sans-serif;
+}
+
+/* Consistent accessible focus rings for keyboard, switch & TV/D-pad navigation */
+:focus-visible {
+  outline: 2px solid #818cf8;
+  outline-offset: 2px;
+}
+
+/* Dynamic viewport height helper with 100vh fallback for older Safari/WebViews */
+.min-h-dvh-safe {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.h-kanban-safe {
+  height: calc(100vh - 180px);
+  height: calc(100dvh - 180px);
+}
+
+/* Gate hover elevation strictly to devices with fine pointer + hover */
+@media not all and (hover: hover) and (pointer: fine) {
+  .glass-card:hover,
+  .interactive-hover:hover {
+    transform: none;
+    filter: none;
+  }
+}
+
+/* Prevent iOS Safari input auto-zoom (<16px) & enforce touch target comfort */
+@media (max-width: 767px), (pointer: coarse) {
+  input:not([type='checkbox']):not([type='radio']),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+
+  button,
+  [role='button'],
+  summary {
+    min-height: 44px;
+  }
+}
+
+/* Compact headers for short landscape phone viewports */
+@media (orientation: landscape) and (max-height: 460px) {
+  header {
+    padding-block: 0.35rem;
+  }
+}
+
+/* Foldable dual-screen segment awareness */
+@media (horizontal-viewport-segments: 2) {
+  .foldable-split {
+    display: grid;
+    grid-template-columns: env(viewport-segment-width 0 0) 1fr;
+    gap: 24px;
+  }
+}
+
+/* Ultrawide & TV/kiosk readability cap */
+@media (min-width: 1920px) {
+  .readable-cap {
+    max-inline-size: 1600px;
+    margin-inline: auto;
+  }
+  .prose-cap {
+    max-inline-size: 75ch;
+  }
+}
+
+/* Performance: skip rendering offscreen cards & table blocks */
+.perf-cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 240px;
+}
+
+/* Respect Reduced Motion preference */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Respect High Contrast preference */
+@media (prefers-contrast: more) {
+  .hairline-border,
+  .glass-panel,
+  .glass-card {
+    border-color: rgba(255, 255, 255, 0.35) !important;
+  }
+}
+
+/* Respect Windows High Contrast / Forced Colors Mode */
+@media (forced-colors: active) {
+  .hairline-border,
+  .glass-panel,
+  .glass-card {
+    border: 1px solid CanvasText;
+  }
+  :focus-visible {
+    outline: 3px solid Highlight;
+  }
+}
+
+/* Light theme compatibility token adjustment when user forces light mode */
+@media (prefers-color-scheme: light) {
+  :root[data-theme-mode='system'] {
+    --canvas: #f8fafc;
+    --card: #ffffff;
+    --text-title: #0f172a;
+    --text-secondary: #334155;
+    --text-muted: #64748b;
+  }
+}
+
+/* Print styles for reports & dashboards */
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    padding: 0 !important;
+  }
+  nav,
+  aside,
+  header,
+  .no-print,
+  button {
+    display: none !important;
+  }
+  main {
+    margin: 0 !important;
+    width: 100% !important;
+  }
+  .glass-panel,
+  .glass-card {
+    background: #ffffff !important;
+    border: 1px solid #cbd5e1 !important;
+    box-shadow: none !important;
+    break-inside: avoid;
+  }
+}
+
