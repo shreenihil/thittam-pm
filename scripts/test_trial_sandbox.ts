@@ -90,6 +90,20 @@ async function main() {
     assert.equal(adapter.verifyAuditChain().intact, true);
   });
 
+  await test('Project detail itinerary mutations enforce RBAC and archived lock', () => {
+    const viewer = new TrialSandboxAdapter('VIEWER');
+    assert.equal(viewer.updateProjectStatus('prj-eng-1', 'ON_HOLD').status, 403);
+    assert.equal(viewer.toggleMilestone('prj-eng-1', 'ms-2').status, 403);
+    assert.equal(viewer.addMilestone('prj-eng-1', 'Test MS', '2027-02-01').status, 403);
+
+    const admin = new TrialSandboxAdapter('ADMIN');
+    assert.equal(admin.addMilestone('prj-eng-2', 'Locked MS', '2027-02-01').status, 403);
+    assert.equal(admin.addMilestone('prj-eng-1', 'Canary Rollout', '2027-01-10').status, 201);
+    assert.equal(admin.toggleMilestone('prj-eng-1', 'ms-2').status, 200);
+    assert.equal(admin.updateProjectStatus('prj-hr-1', 'ACTIVE').status, 200);
+    assert.equal(admin.verifyAuditChain().intact, true);
+  });
+
   console.log(`\nTRIAL SANDBOX SUITE: ${passed} / ${passed + failed} passed (${failed} failures)`);
   if (failed > 0) process.exit(1);
 }

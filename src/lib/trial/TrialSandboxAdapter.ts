@@ -432,4 +432,61 @@ export class TrialSandboxAdapter implements StorageAdapter {
     this.persist();
     return this.memory;
   }
+
+  updateProjectStatus(projectId: string, status: TrialProject['status']): SandboxResult {
+    if (!['ADMIN', 'HOD', 'PM'].includes(this.memory.activeRole)) {
+      return { ok: false, status: 403, error: `403 Forbidden: Role ${this.memory.activeRole} cannot change project status.` };
+    }
+    const project = this.memory.projects.find((p) => p.id === projectId);
+    if (!project) return { ok: false, status: 404, error: 'Project not found.' };
+    if (this.memory.activeRole === 'HOD' && project.departmentId !== this.getActiveUser().departmentId) {
+      return { ok: false, status: 403, error: '403 Forbidden: HOD can only modify projects in their own department.' };
+    }
+    const prev = project.status;
+    project.status = status;
+    this.appendAudit('project.status_changed', `${project.key}: ${prev} -> ${status}`);
+    this.logSideEffect('WEBHOOK', `Mock webhook queued: project.status_changed (${project.key} -> ${status})`);
+    this.persist();
+    return { ok: true, status: 200, toast: `${project.name} status updated to ${status}.` };
+  }
+
+  toggleMilestone(projectId: string, milestoneId: string): SandboxResult {
+    if (this.memory.activeRole === 'VIEWER') {
+      return { ok: false, status: 403, error: '403 Forbidden: Viewer role is read-only.' };
+    }
+    const project = this.memory.projects.find((p) => p.id === projectId);
+    if (!project) return { ok: false, status: 404, error: 'Project not found.' };
+    if (project.status === 'ARCHIVED') {
+      return { ok: false, status: 403, error: '403 Forbidden: Cannot modify milestones on an archived project.' };
+    }
+    const ms = project.milestones.find((m) => m.id === milestoneId);
+    if (!ms) return { ok: false, status: 404, error: 'Milestone not found.' };
+    ms.completed = !ms.completed;
+    this.appendAudit('milestone.toggled', `${project.key}: ${ms.title} -> ${ms.completed ? 'DONE' : 'OPEN'}`);
+    this.persist();
+    return { ok: true, status: 200, toast: `Milestone "${ms.title}" marked ${ms.completed ? 'completed' : 'open'}.` };
+  }
+
+  addMilestone(projectId: string, title: string, dueDate: string): SandboxResult {
+    if (!['ADMIN', 'HOD', 'PM'].includes(this.memory.activeRole)) {
+      return { ok: false, status: 403, error: `403 Forbidden: Role ${this.memory.activeRole} cannot add milestones.` };
+    }
+    const project = this.memory.projects.find((p) => p.id === projectId);
+    if (!project) return { ok: false, status: 404, error: 'Project not found.' };
+    if (project.status === 'ARCHIVED') {
+      return { ok: false, status: 403, error: '403 Forbidden: Cannot add milestones to an archived project.' };
+    }
+    const cleanTitle = title.trim();
+    if (!cleanTitle) return { ok: false, status: 400, error: 'Milestone title is required.' };
+    const cleanDate = dueDate.trim() || new Date().toISOString().slice(0, 10);
+    project.milestones.push({
+      id: `ms-${Date.now()}`,
+      title: cleanTitle,
+      dueDate: cleanDate,
+      completed: false,
+    });
+    this.appendAudit('milestone.created', `${project.key}: ${cleanTitle}`);
+    this.persist();
+    return { ok: true, status: 201, toast: `Added milestone "${cleanTitle}".` };
+  }
 }

@@ -21,6 +21,7 @@ import {
 import { TrialSandboxAdapter } from '@/lib/trial/TrialSandboxAdapter';
 import { TrialBanner } from './TrialBanner';
 import { TrialChecklist } from './TrialChecklist';
+import { TrialProjectDetail } from './TrialProjectDetail';
 import { AvatarChip } from '@/components/ui/AvatarChip';
 import type { SandboxResult, TrialProject, TrialRoleKey, TrialState, TrialTask } from '@/lib/trial/trialTypes';
 
@@ -39,6 +40,7 @@ export const TrialWorkspace: React.FC<{ initialRole: TrialRoleKey }> = ({ initia
   const adapterRef = useRef<TrialSandboxAdapter | null>(null);
   const [state, setState] = useState<TrialState | null>(null);
   const [tab, setTab] = useState<TabKey>('dashboard');
+  const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
   const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null);
   const [taskFilter, setTaskFilter] = useState<'ALL' | 'OVERDUE' | 'TODAY' | 'MINE'>('ALL');
   const [toast, setToast] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
@@ -111,6 +113,7 @@ export const TrialWorkspace: React.FC<{ initialRole: TrialRoleKey }> = ({ initia
   const activeUser = adapter.getActiveUser();
   const isViewer = state.activeRole === 'VIEWER';
   const isAdmin = state.activeRole === 'ADMIN';
+  const selectedProject = selectedProjectId ? visibleProjects.find((p) => p.id === selectedProjectId) ?? null : null;
   const selectedTask = state.tasks.find((t) => t.id === selectedTaskId) ?? null;
   const taskComments = selectedTask ? state.comments.filter((c) => c.taskId === selectedTask.id) : [];
   const auditCheck = adapter.verifyAuditChain();
@@ -189,7 +192,10 @@ export const TrialWorkspace: React.FC<{ initialRole: TrialRoleKey }> = ({ initia
             <button
               key={t.key}
               type="button"
-              onClick={() => setTab(t.key)}
+              onClick={() => {
+                setTab(t.key);
+                if (t.key === 'projects') setSelectedProjectId(null);
+              }}
               className={`shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
                 tab === t.key
                   ? 'bg-accent/20 text-indigo-200 border border-accent/40'
@@ -257,7 +263,23 @@ export const TrialWorkspace: React.FC<{ initialRole: TrialRoleKey }> = ({ initia
               </div>
 
               <div className="glass-panel rounded-xl p-4 border border-white/10 space-y-2.5">
-                <h2 className="text-xs font-bold text-white uppercase tracking-wider">Recent Notifications & Mock Log</h2>
+                <h2 className="text-xs font-bold text-white uppercase tracking-wider">Active Projects (Click to open itinerary)</h2>
+                {visibleProjects.slice(0, 4).map((p) => {
+                  const pt = state.tasks.filter((t) => t.projectId === p.id);
+                  const pd = pt.filter((t) => t.status === 'DONE').length;
+                  return (
+                    <button
+                      key={p.id}
+                      type="button"
+                      onClick={() => { setSelectedProjectId(p.id); setTab('projects'); }}
+                      className="w-full text-left text-[11px] p-2.5 rounded-lg bg-white/[0.03] hover:bg-white/[0.06] border border-white/5 hover:border-accent flex justify-between gap-2 transition-colors"
+                    >
+                      <span className="text-gray-100 font-semibold"><span className="font-mono text-accent mr-1.5">{p.key}</span>{p.name}</span>
+                      <span className="text-[10px] font-mono text-gray-400 shrink-0 tabular-data">{pd}/{pt.length} tasks · {p.milestones.length} ms</span>
+                    </button>
+                  );
+                })}
+                <h2 className="text-xs font-bold text-white uppercase tracking-wider pt-2">Recent Notifications</h2>
                 {state.notifications.map((n) => (
                   <div key={n.id} className="text-[11px] p-2.5 rounded-lg bg-white/[0.03] border border-white/5 flex justify-between gap-2">
                     <span className={n.read ? 'text-gray-400' : 'text-gray-100 font-semibold'}>{n.message}</span>
@@ -270,7 +292,23 @@ export const TrialWorkspace: React.FC<{ initialRole: TrialRoleKey }> = ({ initia
         )}
 
         {/* PROJECTS */}
-        {tab === 'projects' && (
+        {tab === 'projects' && selectedProject && (
+          <TrialProjectDetail
+            project={selectedProject}
+            state={state}
+            onBack={() => setSelectedProjectId(null)}
+            onStatusChange={(status) => adapter.updateProjectStatus(selectedProject.id, status)}
+            onToggleMilestone={(msId) => adapter.toggleMilestone(selectedProject.id, msId)}
+            onAddMilestone={(title, dueDate) => adapter.addMilestone(selectedProject.id, title, dueDate)}
+            onMoveTask={(taskId, st) => adapter.moveTaskStatus(taskId, st)}
+            onOpenTask={(taskId) => { setSelectedTaskId(taskId); setTab('tasks'); }}
+            onMockUpload={() => void handleMockUpload(selectedProject.id)}
+            onAddComment={(taskId, body) => adapter.addComment(taskId, body)}
+            onApplyResult={applyResult}
+          />
+        )}
+
+        {tab === 'projects' && !selectedProject && (
           <div className="space-y-4">
             <div className="glass-panel rounded-xl p-4 border border-white/10 space-y-3">
               <div className="flex items-center justify-between">
@@ -306,8 +344,23 @@ export const TrialWorkspace: React.FC<{ initialRole: TrialRoleKey }> = ({ initia
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               {visibleProjects.map((p) => {
                 const pFiles = state.files.filter((f) => f.projectId === p.id);
+                const pTasks = state.tasks.filter((t) => t.projectId === p.id);
+                const pDone = pTasks.filter((t) => t.status === 'DONE').length;
+                const pPct = pTasks.length > 0 ? Math.round((pDone / pTasks.length) * 100) : p.progress;
                 return (
-                  <div key={p.id} className="glass-panel rounded-xl p-4 border border-white/10 space-y-2.5">
+                  <div
+                    key={p.id}
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => setSelectedProjectId(p.id)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        setSelectedProjectId(p.id);
+                      }
+                    }}
+                    className="glass-panel rounded-xl p-4 border border-white/10 hover:border-accent cursor-pointer transition-colors space-y-2.5"
+                  >
                     <div className="flex items-start justify-between gap-2">
                       <div>
                         <span className="text-[10px] font-mono text-indigo-300">{p.key} · {p.visibility}</span>
@@ -316,13 +369,24 @@ export const TrialWorkspace: React.FC<{ initialRole: TrialRoleKey }> = ({ initia
                       </div>
                       <span className="text-[10px] px-2 py-0.5 rounded-full bg-white/5 border border-white/10 font-mono text-gray-200 shrink-0">{p.status}</span>
                     </div>
-                    <div className="flex flex-wrap gap-2 text-[10px] text-gray-400">
-                      <span>WIP limit: {p.wipLimit}</span>
+                    <div className="h-1.5 rounded-full bg-white/5 overflow-hidden">
+                      <div className="h-full bg-accent" style={{ width: `${pPct}%` }} />
+                    </div>
+                    <div className="flex flex-wrap gap-2 text-[10px] text-gray-400 tabular-data">
+                      <span>{pPct}% ({pDone}/{pTasks.length} tasks)</span>
+                      <span>· WIP: {p.wipLimit}</span>
                       <span>· Budget: ${p.spentUsd.toLocaleString()}/${p.budgetUsd.toLocaleString()}</span>
                       <span>· Sprints: {p.sprints.length}</span>
                       <span>· Milestones: {p.milestones.length}</span>
                     </div>
-                    <div className="flex flex-wrap gap-1.5 pt-1">
+                    <div className="flex flex-wrap items-center gap-1.5 pt-1" onClick={(e) => e.stopPropagation()}>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedProjectId(p.id)}
+                        className="text-[10px] px-2.5 py-1 rounded bg-accent/15 border border-accent/40 text-accent font-semibold"
+                      >
+                        View details & itinerary &rarr;
+                      </button>
                       {p.status === 'PENDING_APPROVAL' && (
                         <button type="button" onClick={() => applyResult(adapter.approveProject(p.id, 'ACTIVE'))} className="text-[10px] px-2.5 py-1 rounded bg-emerald-500/15 border border-emerald-500/30 text-emerald-200 font-semibold">
                           Approve Project

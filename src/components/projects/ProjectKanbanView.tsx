@@ -76,6 +76,8 @@ function KanbanCard({ project, onMove }: { project: any; onMove?: (id: string, s
 
       <Link
         href={`/projects/${project.id}`}
+        onPointerDown={(e) => e.stopPropagation()}
+        onKeyDown={(e) => e.stopPropagation()}
         className="font-medium text-xs text-gray-100 hover:text-accent block line-clamp-2"
       >
         {project.title}
@@ -97,26 +99,34 @@ function KanbanCard({ project, onMove }: { project: any; onMove?: (id: string, s
         )}
       </div>
 
-      {/* Keyboard & touch non-drag alternative */}
-      {onMove && (
-        <div onPointerDown={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()} className="pt-1">
-          <label className="sr-only" htmlFor={`move-${project.id}`}>Move {project.projectNumber} to column</label>
-          <select
-            id={`move-${project.id}`}
-            value={project.status}
-            onChange={(e) => {
-              if (e.target.value !== project.status) {
-                onMove(project.id, e.target.value);
-              }
-            }}
-            className="w-full bg-[#0b0c0e] border border-white/10 rounded-md px-2 py-1 text-[11px] text-gray-300 focus:outline-none focus:border-accent"
-          >
-            {COLUMNS.map((c) => (
-              <option key={c.id} value={c.id}>Move to: {c.label}</option>
-            ))}
-          </select>
-        </div>
-      )}
+      {/* Keyboard & touch non-drag alternative + explicit Open Details link */}
+      <div onPointerDown={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()} className="pt-1 flex items-center gap-2">
+        {onMove && (
+          <>
+            <label className="sr-only" htmlFor={`move-${project.id}`}>Move {project.projectNumber} to column</label>
+            <select
+              id={`move-${project.id}`}
+              value={project.status}
+              onChange={(e) => {
+                if (e.target.value !== project.status) {
+                  onMove(project.id, e.target.value);
+                }
+              }}
+              className="flex-1 min-w-0 bg-[#0b0c0e] border border-white/10 rounded-md px-2 py-1 text-[11px] text-gray-300 focus:outline-none focus:border-accent"
+            >
+              {COLUMNS.map((c) => (
+                <option key={c.id} value={c.id}>Move to: {c.label}</option>
+              ))}
+            </select>
+          </>
+        )}
+        <Link
+          href={`/projects/${project.id}`}
+          className="shrink-0 text-[11px] font-semibold text-accent hover:underline px-1.5 py-1"
+        >
+          Open &rarr;
+        </Link>
+      </div>
     </div>
   );
 }

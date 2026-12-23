@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { AvatarChip } from '../ui/AvatarChip';
 import { TagBadge } from '../ui/TagBadge';
 import {
@@ -39,6 +40,7 @@ export const ProjectListView: React.FC<ProjectListViewProps> = ({
   onDeleteProject,
   onRefresh,
 }) => {
+  const router = useRouter();
   const [filterDept, setFilterDept] = useState('ALL');
   const [filterStatus, setFilterStatus] = useState('ALL');
   const [filterPriority, setFilterPriority] = useState('ALL');
@@ -394,7 +396,12 @@ export const ProjectListView: React.FC<ProjectListViewProps> = ({
               return (
                 <tr
                   key={p.id}
-                  className={`hover:bg-white/[0.02] transition-colors group ${
+                  onClick={(e) => {
+                    const target = e.target as HTMLElement;
+                    if (target.closest('a,button,input,select')) return;
+                    router.push(`/projects/${p.id}`);
+                  }}
+                  className={`cursor-pointer hover:bg-white/[0.03] transition-colors group ${
                     isSelected ? 'bg-accent/5' : ''
                   }`}
                 >
