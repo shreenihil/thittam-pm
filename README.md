@@ -139,6 +139,15 @@ AUTH_BACKEND_ADAPTER=custom-rest CUSTOM_AUTH_API_URL=http://127.0.0.1:4100 npm r
 | Audit Export | `/api/admin/audit-export` | Formula-safe CSV & JSON exports of `AuthAuditLog` + `ActivityLog` |
 | Registration Console | `/admin/registration` | Invite-only / allowlist / open modes, 24h single-use invites, approval queue, hash-chain integrity check |
 
+---
+
+## 🔒 Local Sign-Up & Connecting Your Backend
+
+- **Fully Local Today (`/local`):** Create one or more device-local profiles encrypted with **AES-256-GCM** and **PBKDF2-SHA256 (600,000 iterations)**, random per-profile salts, unique IV per record, client-generated **UUIDv7** IDs, exponential wrong-passphrase backoff, optional wipe-after-N-failures (off by default), auto-lock on idle/tab close (key material zeroed from memory), and encrypted archive export/import.
+- **Recovery Key Warning:** Each profile displays a one-time recovery key once. **Losing both your passphrase and recovery key means your encrypted local data cannot be recovered.**
+- **Connect Your Backend & Migrate:** Enter your self-hosted backend URL (checked against SSRF & HTTPS policy), sign in on the server, run a **Dry-Run Preview**, and migrate in resumable, SHA-256-verified, idempotent chunks via `POST /api/migration`. Your encrypted local copy stays intact for rollback, and **local owner roles never grant server admin privileges**.
+- **Public Policy Endpoint:** `GET /api/auth/config` (alias of `/api/auth/registration-config`) exposes the active mode (`invite-only` / `allowlist` / `open`), first-run `needsSetup` lock, and non-secret policy flags. See [`docs/openapi-registration.yaml`](docs/openapi-registration.yaml).
+
 ### People Support System
 - **Support requests** — Employees can raise support requests (HR, Admin, or department-specific)
 - **Escalation pipeline** — Requests route through Team Lead → HOD → Admin based on type

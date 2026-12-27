@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { loadLocalProfiles } from '@/lib/registration/localOnlyVault';
 
 interface RegConfig {
   needsSetup: boolean;
@@ -10,10 +11,12 @@ interface RegConfig {
 
 export const RegistrationModeLink: React.FC = () => {
   const [config, setConfig] = useState<RegConfig | null>(null);
+  const [localCount, setLocalCount] = useState(0);
 
   useEffect(() => {
+    setLocalCount(loadLocalProfiles().length);
     let active = true;
-    fetch('/api/auth/registration-config', { cache: 'no-store' })
+    fetch('/api/auth/config', { cache: 'no-store' })
       .then((r) => r.json())
       .then((d) => {
         if (active && d?.registrationMode) {
@@ -29,28 +32,35 @@ export const RegistrationModeLink: React.FC = () => {
   if (!config) return null;
 
   return (
-    <div className="text-center text-xs text-gray-400 pt-2 flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
-      {config.needsSetup ? (
-        <Link href="/setup" className="text-indigo-300 hover:text-indigo-200 font-semibold underline-offset-4 hover:underline">
-          First run? Set up owner account
-        </Link>
-      ) : config.registrationMode === 'invite-only' ? (
-        <Link href="/accept-invite" className="text-indigo-300 hover:text-indigo-200 font-semibold underline-offset-4 hover:underline">
-          Have an invite?
-        </Link>
-      ) : (
-        <Link href="/signup" className="text-indigo-300 hover:text-indigo-200 font-semibold underline-offset-4 hover:underline">
-          Sign up
-        </Link>
+    <div className="text-center text-xs pt-2 space-y-1.5" style={{ color: 'var(--text-muted)' }}>
+      {localCount > 0 && (
+        <div className="text-[11px] font-mono" style={{ color: 'var(--action-primary)' }}>
+          Using local mode on this device ({localCount} encrypted profile{localCount === 1 ? '' : 's'})
+        </div>
       )}
-      <span aria-hidden="true" className="text-gray-600">·</span>
-      <Link href="/signup?mode=local" className="text-gray-400 hover:text-gray-200 underline-offset-4 hover:underline">
-        Local-only vault
-      </Link>
-      <span aria-hidden="true" className="text-gray-600">·</span>
-      <Link href="/resend-verification" className="text-gray-400 hover:text-gray-200 underline-offset-4 hover:underline">
-        Resend verification
-      </Link>
+      <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
+        {config.needsSetup ? (
+          <Link href="/setup" className="font-semibold underline-offset-4 hover:underline" style={{ color: 'var(--action-primary)' }}>
+            First run? Set up owner account
+          </Link>
+        ) : config.registrationMode === 'invite-only' ? (
+          <Link href="/accept-invite" className="font-semibold underline-offset-4 hover:underline" style={{ color: 'var(--action-primary)' }}>
+            Have an invite?
+          </Link>
+        ) : (
+          <Link href="/signup" className="font-semibold underline-offset-4 hover:underline" style={{ color: 'var(--action-primary)' }}>
+            Create account
+          </Link>
+        )}
+        <span aria-hidden="true">·</span>
+        <Link href="/local" className="underline-offset-4 hover:underline">
+          Local-only vault
+        </Link>
+        <span aria-hidden="true">·</span>
+        <Link href="/resend-verification" className="underline-offset-4 hover:underline">
+          Resend verification
+        </Link>
+      </div>
     </div>
   );
 };
