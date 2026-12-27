@@ -14,6 +14,19 @@ paths:
       responses:
         '200':
           description: Active registration configuration
+  /auth/config:
+    get:
+      summary: Public alias for /auth/registration-config
+      responses:
+        '200':
+          description: Active registration configuration
+  /migration:
+    post:
+      summary: Resumable, idempotent Local -> Server data migration chunk upload
+      responses:
+        '201': { description: Chunk migrated with idMap and conflict list }
+        '400': { description: Checksum mismatch or invalid chunk }
+        '401': { description: Authentication required }
   /auth/setup:
     post:
       summary: Atomic first-run root Owner Setup Wizard (403 after first user exists)
