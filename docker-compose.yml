@@ -80,8 +80,28 @@ services:
     volumes:
       - minio_data:/data
 
+  # Optional Caddy reverse proxy for automatic HTTPS (start with: docker compose --profile proxy up -d)
+  caddy:
+    image: caddy:2-alpine
+    profiles: ["proxy"]
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      - DOMAIN=${DOMAIN:-localhost}
+      - ADMIN_EMAIL=${ADMIN_EMAIL:-internal}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - app
+
 volumes:
   pg_data:
   uploads_data:
   redis_data:
   minio_data:
+  caddy_data:
+  caddy_config:
