@@ -16,36 +16,44 @@ import {
   HardDrive,
 } from 'lucide-react';
 import { BrandMark } from '@/components/ui/BrandMark';
-import { PasswordStrengthMeter } from '@/components/auth/PasswordStrengthMeter';
-import { copyTextSafely } from '@/lib/compat';
+import { PassphraseExplainer } from '@/components/auth/PassphraseExplainer';
+import { RecoveryTokenStep } from '@/components/auth/RecoveryTokenStep';
 import {
   addEncryptedRecord,
   createLocalVaultProfile,
+  eraseLocalProfile,
   exportEncryptedArchive,
   importEncryptedArchive,
   loadLocalProfiles,
+  migrateLegacyRecoveryKey,
   readAllEncryptedRecords,
+  reWrapLocalVaultPassphrase,
   saveLocalProfiles,
   unlockLocalVault,
   zeroKeyMaterial,
   type LocalRecord,
   type LocalVaultV2,
 } from '@/lib/registration/localOnlyVault';
+import { validateRecoveryTokenChecksum } from '@/lib/registration/recoveryToken';
 import { buildDryRunSummary, chunkRecords, computeRecordsChecksum } from '@/lib/registration/migration';
 import { validateBackendUrl } from '@/lib/registration/ssrf';
 
 export default function LocalVaultPage() {
   const [profiles, setProfiles] = useState<LocalVaultV2[]>([]);
   const [selectedId, setSelectedId] = useState<string>('');
-  const [mode, setMode] = useState<'list' | 'create' | 'recovery' | 'unlocked'>('list');
+  const [mode, setMode] = useState<'list' | 'create' | 'recovery' | 'unlocked' | 'forgot' | 'unrecoverable'>('list');
 
   // Create form
   const [displayName, setDisplayName] = useState('');
   const [email, setEmail] = useState('');
-  const [passphrase, setPassphrase] = useState('');
   const [wipeAfter, setWipeAfter] = useState('');
   const [recoveryKeyOnce, setRecoveryKeyOnce] = useState('');
-  const [savedConfirmed, setSavedConfirmed] = useState(false);
+  const [createStep, setCreateStep] = useState<'profile' | 'passphrase'>('profile');
+
+  // Forgot passphrase / erase confirmation
+  const [forgotToken, setForgotToken] = useState('');
+  const [forgotNewPass, setForgotNewPass] = useState('');
+  const [eraseConfirmText, setEraseConfirmText] = useState('');
 
   // Unlock form
   const [unlockSecret, setUnlockSecret] = useState('');
@@ -105,8 +113,7 @@ export default function LocalVaultPage() {
     });
   };
 
-  const handleCreate = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleCreateWithPassphrase = async (chosenPassphrase: string, remindIn7Days: boolean) => {
     setMsg(null);
     setBusy(true);
     try {
@@ -114,21 +121,56 @@ export default function LocalVaultPage() {
       const { vault, recoveryKey, rawDek } = await createLocalVaultProfile({
         displayName,
         email: email || undefined,
-        passphrase,
+        passphrase: chosenPassphrase,
         wipeAfterFailures: wipeNum,
+        remindPassphraseEnabled: remindIn7Days,
       });
       dekRef.current = rawDek;
       persistProfile(vault);
       setSelectedId(vault.profileId);
       setRecoveryKeyOnce(recoveryKey);
-      setSavedConfirmed(false);
-      setPassphrase('');
+      setCreateStep('profile');
       setMode('recovery');
     } catch (err: any) {
       setMsg({ kind: 'err', text: err?.message || 'Failed to create local profile.' });
     } finally {
       setBusy(false);
     }
+  };
+
+  const handleForgotRewrap = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selected) return;
+    setMsg(null);
+    setBusy(true);
+    try {
+      const res = await reWrapLocalVaultPassphrase(selected, forgotToken, forgotNewPass);
+      if (!res.ok || !res.vault || !res.newRecoveryToken || !res.rawDek) {
+        setMsg({ kind: 'err', text: res.error || 'Could not reset passphrase.' });
+        return;
+      }
+      dekRef.current = res.rawDek;
+      persistProfile(res.vault);
+      const decrypted = await readAllEncryptedRecords(res.vault, res.rawDek);
+      setRecords(decrypted);
+      setRecoveryKeyOnce(res.newRecoveryToken);
+      setForgotToken('');
+      setForgotNewPass('');
+      setMode('recovery');
+      setMsg({ kind: 'ok', text: 'Passphrase updated without re-encrypting your data. Save your new Recovery Token.' });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleEraseSelected = () => {
+    if (!selected || eraseConfirmText.trim().toUpperCase() !== 'ERASE') return;
+    const remaining = eraseLocalProfile(selected.profileId);
+    setProfiles(remaining);
+    setSelectedId(remaining[0]?.profileId || '');
+    setEraseConfirmText('');
+    setMode('list');
+    setMsg({ kind: 'ok', text: 'Local profile erased from this device.' });
   };
 
   const handleUnlock = async (e: React.FormEvent) => {
@@ -145,6 +187,20 @@ export default function LocalVaultPage() {
         return;
       }
       dekRef.current = res.dek;
+      // Seamless migration of legacy recovery keys to HKDF Recovery Token (zero data loss)
+      if (clone.recoveryScheme !== 'hkdf-token-v1') {
+        const mig = await migrateLegacyRecoveryKey(clone, res.dek);
+        if (mig.migrated) {
+          persistProfile(mig.vault);
+          const decrypted = await readAllEncryptedRecords(mig.vault, res.dek);
+          setRecords(decrypted);
+          setUnlockSecret('');
+          setRecoveryKeyOnce(mig.newRecoveryToken);
+          setMode('recovery');
+          setMsg({ kind: 'ok', text: 'Your legacy recovery key was upgraded safely. Please save your new Recovery Token.' });
+          return;
+        }
+      }
       const decrypted = await readAllEncryptedRecords(clone, res.dek);
       setRecords(decrypted);
       setUnlockSecret('');
@@ -268,9 +324,19 @@ export default function LocalVaultPage() {
           )}
         </div>
 
-        {/* CREATE */}
-        {mode === 'create' && (
-          <form onSubmit={handleCreate} className="glass-panel p-5 space-y-3.5 text-xs">
+        {/* CREATE (Step 1: profile info -> Step 2: Passphrase Explainer + Practice Unlock) */}
+        {mode === 'create' && createStep === 'profile' && (
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (displayName.trim().length < 2) {
+                setMsg({ kind: 'err', text: 'Display name must be at least 2 characters.' });
+                return;
+              }
+              setCreateStep('passphrase');
+            }}
+            className="glass-panel p-5 space-y-3.5 text-xs"
+          >
             <h1 className="text-base font-semibold flex items-center gap-2"><HardDrive size={16} /> Create device-local account</h1>
             <p style={{ color: 'var(--text-muted)' }}>Local owner roles stay strictly on this device and grant zero permissions on any server.</p>
             <label className="block space-y-1">
@@ -281,59 +347,115 @@ export default function LocalVaultPage() {
               <span>Email (optional)</span>
               <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} className="w-full border px-3 py-2" style={{ background: 'var(--surface-canvas)', borderColor: 'var(--border-hairline)', borderRadius: 'var(--card-radius)' }} />
             </label>
-            <div className="space-y-1">
-              <label htmlFor="lv-pw">Vault passphrase</label>
-              <input id="lv-pw" type="password" required minLength={12} value={passphrase} onChange={(e) => setPassphrase(e.target.value)} className="w-full border px-3 py-2" style={{ background: 'var(--surface-canvas)', borderColor: 'var(--border-hairline)', borderRadius: 'var(--card-radius)' }} />
-              <PasswordStrengthMeter password={passphrase} />
-            </div>
             <label className="block space-y-1">
               <span>Optional: wipe local records after N failed unlocks (blank = disabled)</span>
               <input type="number" min={3} max={20} value={wipeAfter} onChange={(e) => setWipeAfter(e.target.value)} placeholder="Disabled by default" className="w-full border px-3 py-2 tabular-data" style={{ background: 'var(--surface-canvas)', borderColor: 'var(--border-hairline)', borderRadius: 'var(--card-radius)' }} />
             </label>
             <div className="flex gap-2 pt-1">
               <button type="submit" disabled={busy} className="px-4 py-2 font-semibold" style={{ background: 'var(--action-primary)', color: 'var(--action-primary-fg)', borderRadius: 'var(--card-radius)' }}>
-                {busy ? 'Deriving 600k key...' : 'Create Encrypted Profile'}
+                Next: Understand &amp; choose passphrase
               </button>
               <button type="button" onClick={() => setMode('list')} className="px-4 py-2 border" style={{ borderColor: 'var(--border-hairline)', borderRadius: 'var(--card-radius)' }}>Cancel</button>
             </div>
           </form>
         )}
 
-        {/* ONE-TIME RECOVERY KEY */}
+        {mode === 'create' && createStep === 'passphrase' && (
+          <PassphraseExplainer
+            onPassphraseReady={(pw, remind) => void handleCreateWithPassphrase(pw, remind)}
+            onCancel={() => setCreateStep('profile')}
+          />
+        )}
+
+        {/* ONE-TIME RECOVERY TOKEN (mandatory confirmation) */}
         {mode === 'recovery' && (
-          <section className="glass-panel p-5 space-y-4 text-xs">
-            <h1 className="text-base font-semibold flex items-center gap-2"><KeyRound size={16} /> Save your one-time recovery key</h1>
-            <p style={{ color: 'var(--status-warning)' }}>
-              A lost passphrase without this recovery key means your encrypted local data cannot be recovered. This key is shown only once.
+          <RecoveryTokenStep
+            token={recoveryKeyOnce}
+            accountLabel={selected?.displayName || 'Local Profile'}
+            submitLabel="Continue to Local Vault"
+            onConfirmed={() => {
+              setRecoveryKeyOnce('');
+              setMode('unlocked');
+            }}
+          />
+        )}
+
+        {/* FORGOT PASSPHRASE (re-wrap DEK via Recovery Token) */}
+        {mode === 'forgot' && selected && (
+          <form onSubmit={handleForgotRewrap} className="glass-panel p-5 space-y-3.5 text-xs">
+            <h1 className="text-base font-semibold flex items-center gap-2"><KeyRound size={16} /> Forgot passphrase? Reset with Recovery Token</h1>
+            <p style={{ color: 'var(--text-muted)' }}>
+              Enter your saved Recovery Token and choose a new passphrase. We re-lock your existing data key safely without losing any records, and give you a brand-new Recovery Token.
             </p>
-            <div className="p-3 border font-mono text-sm break-all select-all" style={{ background: 'var(--surface-canvas)', borderColor: 'var(--border-strong)', borderRadius: 'var(--card-radius)' }}>
-              {recoveryKeyOnce}
-            </div>
-            <div className="flex flex-wrap gap-2">
-              <button type="button" onClick={async () => { const ok = await copyTextSafely(recoveryKeyOnce); setMsg({ kind: ok ? 'ok' : 'err', text: ok ? 'Recovery key copied.' : 'Copy blocked — write it down.' }); }} className="inline-flex items-center gap-1.5 px-3 py-1.5 border" style={{ borderColor: 'var(--border-hairline)', borderRadius: 'var(--card-radius)' }}>
-                <Copy size={13} /> Copy key
-              </button>
-              <button type="button" onClick={() => {
-                const blob = new Blob([`Thittam Local Vault Recovery Key\nProfile: ${selected?.displayName}\nKey: ${recoveryKeyOnce}\n`], { type: 'text/plain' });
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement('a'); a.href = url; a.download = 'thittam-recovery-key.txt'; a.click(); URL.revokeObjectURL(url);
-              }} className="inline-flex items-center gap-1.5 px-3 py-1.5 border" style={{ borderColor: 'var(--border-hairline)', borderRadius: 'var(--card-radius)' }}>
-                <Download size={13} /> Download key
-              </button>
-            </div>
-            <label className="flex items-center gap-2 cursor-pointer">
-              <input type="checkbox" checked={savedConfirmed} onChange={(e) => setSavedConfirmed(e.target.checked)} />
-              <span>I saved my recovery key in a safe place.</span>
+            <label className="block space-y-1">
+              <span>Recovery Token (paste allowed)</span>
+              <input
+                type="text"
+                required
+                autoComplete="off"
+                value={forgotToken}
+                onChange={(e) => setForgotToken(e.target.value)}
+                placeholder="Paste your saved Recovery Token"
+                className="w-full border px-3 py-2 font-mono uppercase"
+                style={{ background: 'var(--surface-canvas)', borderColor: 'var(--border-hairline)', borderRadius: 'var(--card-radius)' }}
+              />
+              {selected.recoveryScheme === 'hkdf-token-v1' && forgotToken.trim() && (
+                <span className="text-[11px] block" style={{ color: validateRecoveryTokenChecksum(forgotToken).valid ? 'var(--status-success)' : 'var(--status-warning)' }}>
+                  {validateRecoveryTokenChecksum(forgotToken).valid ? 'Check characters match.' : validateRecoveryTokenChecksum(forgotToken).error}
+                </span>
+              )}
             </label>
-            <button
-              type="button"
-              disabled={!savedConfirmed}
-              onClick={() => { setRecoveryKeyOnce(''); setMode('unlocked'); }}
-              className="px-4 py-2 font-semibold disabled:opacity-40"
-              style={{ background: 'var(--action-primary)', color: 'var(--action-primary-fg)', borderRadius: 'var(--card-radius)' }}
-            >
-              Continue to Local Vault
-            </button>
+            <label className="block space-y-1">
+              <span>New passphrase (12+ characters)</span>
+              <input
+                type="password"
+                required
+                minLength={12}
+                autoComplete="new-password"
+                value={forgotNewPass}
+                onChange={(e) => setForgotNewPass(e.target.value)}
+                className="w-full border px-3 py-2"
+                style={{ background: 'var(--surface-canvas)', borderColor: 'var(--border-hairline)', borderRadius: 'var(--card-radius)' }}
+              />
+            </label>
+            <div className="flex flex-wrap gap-2">
+              <button type="submit" disabled={busy} className="px-4 py-2 font-semibold disabled:opacity-50" style={{ background: 'var(--action-primary)', color: 'var(--action-primary-fg)', borderRadius: 'var(--card-radius)' }}>
+                {busy ? 'Re-wrapping key...' : 'Reset Passphrase'}
+              </button>
+              <button type="button" onClick={() => setMode('unrecoverable')} className="px-3 py-2 border" style={{ borderColor: 'var(--border-hairline)', borderRadius: 'var(--card-radius)' }}>
+                I don&apos;t have a Recovery Token
+              </button>
+              <button type="button" onClick={() => setMode('list')} className="px-3 py-2 border" style={{ borderColor: 'var(--border-hairline)', borderRadius: 'var(--card-radius)' }}>
+                Cancel
+              </button>
+            </div>
+          </form>
+        )}
+
+        {/* UNRECOVERABLE SCREEN (honest options) */}
+        {mode === 'unrecoverable' && selected && (
+          <section className="glass-panel p-5 space-y-4 text-xs">
+            <h1 className="text-base font-semibold" style={{ color: 'var(--status-danger)' }}>Your local data cannot be recovered</h1>
+            <p style={{ color: 'var(--text-muted)' }}>
+              Without either your passphrase or your Recovery Token, nobody — including us — can decrypt &quot;{selected.displayName}&quot;.
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <button type="button" onClick={() => setMode('list')} className="px-3 py-1.5 border font-medium" style={{ borderColor: 'var(--border-hairline)', borderRadius: 'var(--card-radius)' }}>
+                Retry unlocking
+              </button>
+              <button type="button" onClick={() => setMode('list')} className="px-3 py-1.5 border font-medium" style={{ borderColor: 'var(--border-hairline)', borderRadius: 'var(--card-radius)' }}>
+                Restore encrypted backup
+              </button>
+            </div>
+            <div className="pt-3 border-t space-y-2" style={{ borderColor: 'var(--border-hairline)' }}>
+              <label className="block space-y-1">
+                <span>To erase this profile from this device permanently, type <strong>ERASE</strong>:</span>
+                <input value={eraseConfirmText} onChange={(e) => setEraseConfirmText(e.target.value)} className="w-full border px-3 py-1.5 font-mono uppercase" style={{ background: 'var(--surface-canvas)', borderColor: 'var(--status-danger)', borderRadius: 'var(--card-radius)' }} />
+              </label>
+              <button type="button" disabled={eraseConfirmText.trim().toUpperCase() !== 'ERASE'} onClick={handleEraseSelected} className="px-3 py-1.5 font-semibold disabled:opacity-40" style={{ background: 'var(--status-danger)', color: 'var(--action-primary-fg)', borderRadius: 'var(--card-radius)' }}>
+                Erase Profile
+              </button>
+            </div>
           </section>
         )}
 
@@ -376,9 +498,14 @@ export default function LocalVaultPage() {
                     className="w-full border px-3 py-2 font-mono"
                     style={{ background: 'var(--surface-canvas)', borderColor: 'var(--border-hairline)', borderRadius: 'var(--card-radius)' }}
                   />
-                  <button type="submit" disabled={busy} className="inline-flex items-center gap-1.5 px-4 py-2 font-semibold" style={{ background: 'var(--action-primary)', color: 'var(--action-primary-fg)', borderRadius: 'var(--card-radius)' }}>
-                    <Unlock size={14} /> {busy ? 'Unlocking...' : 'Unlock Profile'}
-                  </button>
+                  <div className="flex flex-wrap items-center gap-3">
+                    <button type="submit" disabled={busy} className="inline-flex items-center gap-1.5 px-4 py-2 font-semibold" style={{ background: 'var(--action-primary)', color: 'var(--action-primary-fg)', borderRadius: 'var(--card-radius)' }}>
+                      <Unlock size={14} /> {busy ? 'Unlocking...' : 'Unlock Profile'}
+                    </button>
+                    <button type="button" onClick={() => setMode('forgot')} className="underline text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                      Forgot passphrase?
+                    </button>
+                  </div>
                 </form>
               </section>
             )}

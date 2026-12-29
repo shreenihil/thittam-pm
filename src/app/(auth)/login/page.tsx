@@ -98,7 +98,12 @@ export default function LoginPage() {
           </div>
 
           <div className="space-y-1">
-            <label className="text-xs font-semibold text-gray-300 block">Password</label>
+            <div className="flex items-center justify-between">
+              <label className="text-xs font-semibold text-gray-300 block">Password</label>
+              <Link href="/forgot-password" className="text-[11px] hover:underline" style={{ color: 'var(--action-primary)' }}>
+                Forgot password?
+              </Link>
+            </div>
             <div className="relative">
               <Lock size={16} className="absolute left-3.5 top-3.5 text-gray-500" />
               <input
@@ -177,6 +182,8 @@ export default function LoginPage() {
         )}
 
         <footer className="pt-3 border-t flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[11px]" style={{ borderColor: 'var(--border-hairline)', color: 'var(--text-faint)' }}>
+          <Link href="/setup-guide" className="hover:underline">Setup Guide</Link>
+          <span aria-hidden="true">·</span>
           <Link href="/trust" className="hover:underline">Trust & security</Link>
           <span aria-hidden="true">·</span>
           <Link href="/accessibility" className="hover:underline">Accessibility</Link>

@@ -70,6 +70,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     ...(user.role === 'ADMIN' ? [{ label: 'Registration', href: '/admin/registration', icon: <Users size={16} /> }] : []),
     ...(user.role === 'ADMIN' ? [{ label: 'Enterprise', href: '/admin/enterprise', icon: <Building size={16} /> }] : []),
     { label: 'Trust Center', href: '/trust', icon: <CheckSquare size={16} /> },
+    { label: 'Setup Guide', href: '/setup-guide', icon: <HelpCircle size={16} /> },
     {
       label: 'Notifications',
       href: '/notifications',

@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { Header } from '@/components/layout/Header';
 import { AvatarChip } from '@/components/ui/AvatarChip';
+import { RecoveryTokenSecurityPanel } from '@/components/auth/RecoveryTokenSecurityPanel';
 import {
   KeyRound,
   ShieldCheck,
@@ -493,6 +494,9 @@ export default function ProfilePage() {
             </button>
           </form>
         </div>
+
+        {/* Section 4: Recovery Token, Help & Self-Hosting Status */}
+        <RecoveryTokenSecurityPanel userRole={currentUser?.role} userEmail={currentUser?.email} />
       </div>
     </div>
   );
