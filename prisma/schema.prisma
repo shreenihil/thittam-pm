@@ -63,6 +63,7 @@ model User {
   registrationMethod  String    @default("ADMIN_CREATED") // "OWNER_SETUP" | "INVITE" | "ALLOWLIST" | "OPEN" | "ADMIN_CREATED"
   sessions            Session[]
   emailVerificationTokens EmailVerificationToken[]
+  recoveryToken       RecoveryToken?
 
   teamsLed                Team[]                  @relation("TeamLeadUser")
   projectsCreated         Project[]               @relation("CreatedBy")
@@ -494,4 +495,15 @@ model AuthAuditLog {
 
   @@index([action])
   @@index([createdAt])
+}
+
+model RecoveryToken {
+  id           String    @id @default(cuid())
+  userId       String    @unique
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  verifierHash String    // SHA-256(salt || HKDF-derived server verifier) — never raw token or vault wrap key
+  salt         String
+  lastUsedAt   DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
 }
