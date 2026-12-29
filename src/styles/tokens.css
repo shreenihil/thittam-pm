@@ -155,3 +155,23 @@
 .tabular-data {
   font-variant-numeric: tabular-nums;
 }
+
+/* 8 Curated Theme Palettes (OKLCH, hues strictly outside 240-300 deg violet band) */
+[data-palette='harbor'] { --p-brand-hue: 185; }
+[data-palette='ember'] { --p-brand-hue: 48; }
+[data-palette='fern'] { --p-brand-hue: 152; }
+[data-palette='terracotta'] { --p-brand-hue: 32; }
+[data-palette='graphite'] { --p-brand-hue: 215; }
+[data-palette='ocean'] { --p-brand-hue: 208; }
+[data-palette='saffron'] { --p-brand-hue: 78; }
+[data-palette='rosewood'] { --p-brand-hue: 16; }
+
+/* Colorblind-safe chart series tokens */
+:root {
+  --chart-1: oklch(0.55 0.14 235);
+  --chart-2: oklch(0.75 0.15 78);
+  --chart-3: oklch(0.62 0.14 162);
+  --chart-4: oklch(0.62 0.17 42);
+  --chart-5: oklch(0.74 0.10 220);
+  --chart-6: oklch(0.65 0.11 345);
+}
