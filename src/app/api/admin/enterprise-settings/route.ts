@@ -21,6 +21,7 @@ export interface EnterpriseSettingsState {
   slaContactEmail: string;
   brandName: string;
   brandAccentHue: number;
+  recoveryPolicy: 'token-only' | 'token-and-email';
   integrations: Array<{ id: string; name: string; scope: string; status: 'ACTIVE' | 'REVOKED' }>;
 }
 
@@ -39,6 +40,7 @@ const DEFAULT_ENTERPRISE_SETTINGS: EnterpriseSettingsState = {
   slaContactEmail: '',
   brandName: 'Thittam',
   brandAccentHue: 185,
+  recoveryPolicy: 'token-only',
   integrations: [
     { id: 'int-smtp', name: 'SMTP Mailer', scope: 'auth:emails', status: process.env.SMTP_HOST ? 'ACTIVE' : 'REVOKED' },
     { id: 'int-s3', name: 'S3 Object Storage', scope: 'files:rw', status: process.env.S3_BUCKET ? 'ACTIVE' : 'REVOKED' },
@@ -115,6 +117,7 @@ export async function PATCH(req: Request) {
     slaContactEmail: typeof body.slaContactEmail === 'string' ? body.slaContactEmail.trim().slice(0, 150) : current.slaContactEmail,
     brandName: typeof body.brandName === 'string' && body.brandName.trim() ? body.brandName.trim().slice(0, 40) : current.brandName,
     brandAccentHue: body.brandAccentHue !== undefined ? Number(body.brandAccentHue) : current.brandAccentHue,
+    recoveryPolicy: body.recoveryPolicy === 'token-and-email' ? 'token-and-email' : body.recoveryPolicy === 'token-only' ? 'token-only' : current.recoveryPolicy,
     integrations: Array.isArray(body.integrations) ? body.integrations : current.integrations,
   };
 

@@ -127,3 +127,35 @@ paths:
                 email: { type: string, format: email }
       responses:
         '200': { description: Generic accepted response }
+  /auth/recovery-token:
+    get:
+      summary: Recovery Token status (never returns raw token or vault wrap key)
+      responses:
+        '200': { description: Existence, creation/last-used dates, and active policy }
+    post:
+      summary: Initialize or regenerate Recovery Token server verifier hash (step-up auth required to regenerate)
+      responses:
+        '200': { description: Verifier hash stored; old copies immediately invalidated }
+        '403': { description: Step-up password verification failed }
+  /auth/forgot-password:
+    post:
+      summary: Single-use Recovery Token password reset (atomic rotate + revoke all sessions) or admin-assisted reset
+      responses:
+        '200': { description: Password updated and old sessions revoked }
+        '202': { description: Email confirmation step required by token-and-email policy }
+        '400': { description: Generic anti-enumeration failure or invalid checksum }
+  /setup/test-connection:
+    post:
+      summary: Traffic-light backend connectivity check with SSRF guard and plain-English fix tips
+      responses:
+        '200': { description: Traffic-light checklist result }
+  /admin/doctor:
+    get:
+      summary: Admin health diagnostic (DB, storage, disk, SMTP, HTTPS, clock) with fix tips
+      responses:
+        '200': { description: Diagnostic check report }
+  /admin/test-email:
+    post:
+      summary: Admin SMTP test email sender
+      responses:
+        '200': { description: Test email sent or printed to dev console }
