@@ -1,4 +1,10 @@
 import { getSafeStorageItem, setSafeStorageItem } from '@/lib/compat';
+import {
+  deriveVaultWrapKey,
+  generateRecoveryToken,
+  normalizeRecoveryToken,
+  validateRecoveryTokenChecksum,
+} from '@/lib/registration/recoveryToken';
 
 /**
  * Local-First Encrypted Profile Vault (v2).
@@ -48,6 +54,11 @@ export interface LocalVaultV2 {
   iterations: number;
   saltB64: string;
   recoverySaltB64: string;
+  recoveryScheme?: 'legacy' | 'hkdf-token-v1';
+  recoveryCreatedAt?: string;
+  recoveryLastUsedAt?: string;
+  remindPassphraseEnabled?: boolean;
+  remindPassphraseAtMs?: number;
   wrappedDekPassphrase: EncryptedField;
   wrappedDekRecovery: EncryptedField;
   keyCheckBlob: EncryptedField;
@@ -155,6 +166,7 @@ export async function createLocalVaultProfile(params: {
   passphrase: string;
   wipeAfterFailures?: number | null;
   autoLockIdleMs?: number;
+  remindPassphraseEnabled?: boolean;
   iterations?: number;
 }): Promise<{ vault: LocalVaultV2; recoveryKey: string; rawDek: Uint8Array }> {
   const name = params.displayName.trim();
@@ -165,10 +177,11 @@ export async function createLocalVaultProfile(params: {
   const salt = globalThis.crypto.getRandomValues(new Uint8Array(16));
   const recoverySalt = globalThis.crypto.getRandomValues(new Uint8Array(16));
   const rawDek = globalThis.crypto.getRandomValues(new Uint8Array(32));
-  const recoveryKey = generateRecoveryKey();
+  const recoveryKey = generateRecoveryToken();
+  const recoveryWrapSecret = await deriveVaultWrapKey(recoveryKey);
 
   const passKek = await deriveKek(params.passphrase, salt, iterations);
-  const recKek = await deriveKek(recoveryKey, recoverySalt, iterations);
+  const recKek = await deriveKek(recoveryWrapSecret, recoverySalt, iterations);
   const dekCryptoKey = await globalThis.crypto.subtle.importKey('raw', rawDek, { name: 'AES-GCM' }, false, ['encrypt', 'decrypt']);
 
   const wrappedDekPassphrase = await encryptWithKey(passKek, rawDek);
@@ -176,6 +189,7 @@ export async function createLocalVaultProfile(params: {
   const keyCheckBlob = await encryptWithKey(dekCryptoKey, new TextEncoder().encode(KEY_CHECK_SENTINEL));
 
   const now = new Date().toISOString();
+  const remindEnabled = Boolean(params.remindPassphraseEnabled);
   const vault: LocalVaultV2 = {
     version: 2,
     profileId: generateUuidV7(),
@@ -186,6 +200,10 @@ export async function createLocalVaultProfile(params: {
     iterations,
     saltB64: toB64(salt),
     recoverySaltB64: toB64(recoverySalt),
+    recoveryScheme: 'hkdf-token-v1',
+    recoveryCreatedAt: now,
+    remindPassphraseEnabled: remindEnabled,
+    remindPassphraseAtMs: remindEnabled ? Date.now() + 7 * 24 * 60 * 60 * 1000 : undefined,
     wrappedDekPassphrase,
     wrappedDekRecovery,
     keyCheckBlob,
@@ -214,7 +232,18 @@ export async function unlockLocalVault(
   try {
     const salt = fromB64(method === 'recovery' ? vault.recoverySaltB64 : vault.saltB64);
     const wrapped = method === 'recovery' ? vault.wrappedDekRecovery : vault.wrappedDekPassphrase;
-    const kek = await deriveKek(secret, salt, vault.iterations);
+    let kekInput = secret;
+    if (method === 'recovery') {
+      if (vault.recoveryScheme === 'hkdf-token-v1') {
+        const check = validateRecoveryTokenChecksum(secret);
+        if (!check.valid) {
+          throw new Error(check.error || 'Invalid recovery token checksum');
+        }
+        kekInput = await deriveVaultWrapKey(normalizeRecoveryToken(secret));
+      }
+      // Legacy vaults wrap directly using the raw legacy recovery key string
+    }
+    const kek = await deriveKek(kekInput, salt, vault.iterations);
     const rawDek = await decryptWithKey(kek, wrapped);
     const dekKey = await globalThis.crypto.subtle.importKey('raw', rawDek as BufferSource, { name: 'AES-GCM' }, false, ['encrypt', 'decrypt']);
     const check = new TextDecoder().decode(await decryptWithKey(dekKey, vault.keyCheckBlob));
@@ -223,6 +252,9 @@ export async function unlockLocalVault(
     }
     vault.failedAttempts = 0;
     vault.lockedUntilMs = 0;
+    if (method === 'recovery') {
+      vault.recoveryLastUsedAt = new Date().toISOString();
+    }
     return { ok: true, dek: rawDek };
   } catch {
     vault.failedAttempts += 1;
@@ -239,6 +271,81 @@ export async function unlockLocalVault(
       error: `Invalid ${method}. Backoff active (${Math.ceil(backoffMs / 1000)}s).`,
     };
   }
+}
+
+/**
+ * Re-wraps the existing Data Encryption Key (DEK) with a new passphrase and a brand-new
+ * HKDF-separated Recovery Token — zero bulk re-encryption of records, zero data loss.
+ */
+export async function reWrapLocalVaultPassphrase(
+  vault: LocalVaultV2,
+  recoverySecret: string,
+  newPassphrase: string
+): Promise<{ ok: boolean; vault?: LocalVaultV2; newRecoveryToken?: string; rawDek?: Uint8Array; error?: string }> {
+  if (newPassphrase.length < 12) {
+    return { ok: false, error: 'New passphrase must be at least 12 characters long.' };
+  }
+  const clone: LocalVaultV2 = { ...vault, records: [...vault.records] };
+  const unlocked = await unlockLocalVault(clone, recoverySecret, 'recovery');
+  if (!unlocked.ok || !unlocked.dek) {
+    return { ok: false, error: unlocked.error || 'Could not verify recovery token.' };
+  }
+
+  const newSalt = globalThis.crypto.getRandomValues(new Uint8Array(16));
+  const newRecoverySalt = globalThis.crypto.getRandomValues(new Uint8Array(16));
+  const newRecoveryToken = generateRecoveryToken();
+  const newWrapSecret = await deriveVaultWrapKey(newRecoveryToken);
+
+  const newPassKek = await deriveKek(newPassphrase, newSalt, clone.iterations);
+  const newRecKek = await deriveKek(newWrapSecret, newRecoverySalt, clone.iterations);
+
+  const now = new Date().toISOString();
+  clone.saltB64 = toB64(newSalt);
+  clone.recoverySaltB64 = toB64(newRecoverySalt);
+  clone.recoveryScheme = 'hkdf-token-v1';
+  clone.recoveryCreatedAt = now;
+  clone.recoveryLastUsedAt = now;
+  clone.wrappedDekPassphrase = await encryptWithKey(newPassKek, unlocked.dek);
+  clone.wrappedDekRecovery = await encryptWithKey(newRecKek, unlocked.dek);
+  clone.updatedAt = now;
+  if (clone.remindPassphraseEnabled) {
+    clone.remindPassphraseAtMs = Date.now() + 7 * 24 * 60 * 60 * 1000;
+  }
+
+  return { ok: true, vault: clone, newRecoveryToken, rawDek: unlocked.dek };
+}
+
+/**
+ * Migrates a legacy local vault recovery key (non-HKDF) to the new grouped checksummed
+ * HKDF Recovery Token without decrypting/re-encrypting records or losing any data.
+ */
+export async function migrateLegacyRecoveryKey(
+  vault: LocalVaultV2,
+  rawDek: Uint8Array
+): Promise<{ vault: LocalVaultV2; newRecoveryToken: string; migrated: boolean }> {
+  if (vault.recoveryScheme === 'hkdf-token-v1') {
+    return { vault, newRecoveryToken: '', migrated: false };
+  }
+  const newRecoverySalt = globalThis.crypto.getRandomValues(new Uint8Array(16));
+  const newRecoveryToken = generateRecoveryToken();
+  const wrapSecret = await deriveVaultWrapKey(newRecoveryToken);
+  const recKek = await deriveKek(wrapSecret, newRecoverySalt, vault.iterations);
+  const now = new Date().toISOString();
+  const updated: LocalVaultV2 = {
+    ...vault,
+    recoverySaltB64: toB64(newRecoverySalt),
+    recoveryScheme: 'hkdf-token-v1',
+    recoveryCreatedAt: now,
+    wrappedDekRecovery: await encryptWithKey(recKek, rawDek),
+    updatedAt: now,
+  };
+  return { vault: updated, newRecoveryToken, migrated: true };
+}
+
+export function eraseLocalProfile(profileId: string): LocalVaultV2[] {
+  const remaining = loadLocalProfiles().filter((p) => p.profileId !== profileId);
+  saveLocalProfiles(remaining);
+  return remaining;
 }
 
 export async function addEncryptedRecord(
