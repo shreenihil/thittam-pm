@@ -448,3 +448,40 @@ This project is private and proprietary. All rights reserved.
 <p align="center">
   Built with ❤️ using Next.js, TypeScript, and Prisma
 </p>
+
+---
+
+## Recovery Token (Your Account's Spare Key)
+
+Every account gets a **Recovery Token** — a long, easy-to-group code with built-in typo checking (check characters).
+- **Save it once** during setup or in **My Profile → Recovery Token**. Use Copy, Download `.txt`, or Print.
+- **How it stays private**: your browser splits the token with HKDF into two separate keys — a **server verifier** (stored only as a salted SHA-256 hash) and a **vault wrap key** (never sent to any server).
+- **Forgot password?**: open `/forgot-password`, enter your email + Recovery Token, and choose a new password. Your old token stops working immediately, every signed-in device is logged out, and you receive a fresh Recovery Token to save.
+- **Policy option**: admins can choose `RECOVERY_POLICY=token-only` (default; works even if email is down) or `token-and-email` (stricter; requires both your token and an email confirmation link).
+- **Lost your token too?**: in server mode, an admin can send a one-time reset email (admins can never see or set your password).
+
+## Passphrase (Local Vault)
+
+When using **Local Mode** (`/local`), your **vault passphrase** locks your data directly on your device.
+- It **never leaves your device**, so nobody can reset it for you.
+- Pick 4–5 everyday words (at least 12 characters) — use the built-in **Generate suggestion** button or type your own sentence.
+- You'll get a short **3-step explainer** and a **practice unlock** before your vault is locked.
+- If you forget your passphrase, your **Recovery Token** unlocks and re-locks your data key without losing a single record.
+
+## Host It Yourself in 10 Minutes
+
+Quick glossary: **Server** = a computer that stays on · **Backend** = where your team's data is saved.
+
+1. **Try it on your own computer**
+   - Mac/Linux: `chmod +x start.sh && ./start.sh`
+   - Windows: `start.bat`
+2. **Run it for your team on a cloud server (with free automatic HTTPS)**
+   - Run `chmod +x scripts/install_cloud.sh && ./scripts/install_cloud.sh`
+   - It installs Docker, generates unique database passwords, configures Caddy for HTTPS, and only asks for your domain name and admin email.
+3. **Check everything anytime**
+   - Open `/setup-guide` in the app for the **Test Connection** traffic-light wizard and downloadable 1-page IT handover checklist.
+   - Run `./scripts/doctor.sh` (or `npm run doctor`) for plain-English health checks and fixes.
+4. **Back up & update**
+   - Back up: `docker compose exec postgres pg_dump -U thittam thittam_pm > backup.sql`
+   - Restore: `cat backup.sql | docker compose exec -T postgres psql -U thittam thittam_pm` (test this once a month!)
+   - Update: `git pull && docker compose up -d --build`
