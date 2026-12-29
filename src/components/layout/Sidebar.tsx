@@ -61,6 +61,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const navItems: { label: string; href: string; icon: React.ReactNode; badge?: number }[] = [
     { label: 'Dashboard', href: '/dashboard', icon: <LayoutDashboard size={16} /> },
     { label: 'Projects', href: '/projects', icon: <FolderKanban size={16} /> },
+    { label: 'Calendar', href: '/calendar', icon: <CheckSquare size={16} /> },
     ...(isElevated ? [{ label: 'Departments', href: '/departments', icon: <Building size={16} /> }] : []),
     ...(isLeadOrAbove ? [{ label: 'Approval Queue', href: '/approval-queue', icon: <CheckSquare size={16} /> }] : []),
     ...(isElevated || user.role === 'HR' ? [{ label: 'Users', href: '/users', icon: <Users size={16} /> }] : []),
