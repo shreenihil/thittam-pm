@@ -227,6 +227,7 @@ model Task {
   status      String     @default("TODO")     // TODO, IN_PROGRESS, SUPPORT_REQUIRED, ON_HOLD, DONE, CANCELLED
   priority    String     @default("MEDIUM")   // LOW, MEDIUM, HIGH, URGENT
   version     Int        @default(1)
+  boardRank   String?                         // Lexicographic fractional index (never renumbers full column)
   assigneeId  String?
   assignee    User?      @relation("TaskAssignee", fields: [assigneeId], references: [id])
   startDate   DateTime?
@@ -247,6 +248,8 @@ model Task {
   @@index([status])
   @@index([priority])
   @@index([assigneeId, status])
+  @@index([projectId, status, boardRank])
+  @@index([dueDate])
 }
 
 model TaskDependency {
@@ -506,4 +509,154 @@ model RecoveryToken {
   lastUsedAt   DateTime?
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
+}
+
+// ============================================================================
+// Part A & E: DB-backed Job Queue, Idempotency Keys, Atomic Project Counters
+// ============================================================================
+
+model JobQueueItem {
+  id          String    @id @default(cuid())
+  type        String    // "email" | "reminder" | "digest" | "webhook_retry" | "cleanup"
+  payload     String    // JSON string
+  status      String    @default("PENDING") // PENDING | PROCESSING | DONE | FAILED
+  attempts    Int       @default(0)
+  maxAttempts Int       @default(3)
+  runAfter    DateTime  @default(now())
+  lockedAt    DateTime?
+  lockedBy    String?
+  lastError   String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([status, runAfter])
+  @@index([type, status])
+}
+
+model IdempotencyKey {
+  id           String   @id @default(cuid())
+  key          String   @unique
+  scope        String   // e.g. "task_create", "migration", "webhook"
+  responseCode Int
+  responseBody String   // JSON string
+  expiresAt    DateTime
+  createdAt    DateTime @default(now())
+
+  @@index([expiresAt])
+}
+
+model ProjectCounter {
+  id        String   @id // projectId
+  lastValue Int      @default(0)
+  updatedAt DateTime @updatedAt
+}
+
+// ============================================================================
+// Part F: Unified Full Calendar
+// ============================================================================
+
+model CalendarEvent {
+  id             String    @id @default(cuid())
+  title          String
+  description    String?
+  eventType      String    @default("MEETING") // MEETING | ORG_EVENT | LEAVE | HOLIDAY | ANNOUNCEMENT | DEADLINE
+  visibility     String    @default("PROJECT") // ORG | DEPARTMENT | PROJECT | PRIVATE | BUSY_ONLY
+  mandatory      Boolean   @default(false)
+  departmentId   String?
+  projectId      String?
+  createdById    String
+  startAt        DateTime
+  endAt          DateTime
+  allDay         Boolean   @default(false)
+  timezone       String    @default("UTC")
+  rrule          String?   // RFC 5545 RRULE e.g. "FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,WE"
+  exdates        String?   // JSON array of ISO date strings excluded
+  recurrenceId   String?   // Parent event ID for RECURRENCE-ID single-occurrence override
+  originalStart  DateTime? // Original occurrence timestamp for override
+  meetingLink    String?
+  location       String?
+  sequence       Int       @default(0)
+  icsUid         String    @unique
+  cancelled      Boolean   @default(false)
+  version        Int       @default(1)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  attendees      CalendarAttendee[]
+  reminders      CalendarReminder[]
+  acks           CalendarAnnouncementAck[]
+
+  @@index([startAt, endAt])
+  @@index([departmentId, startAt, endAt])
+  @@index([projectId, startAt, endAt])
+  @@index([createdById, startAt])
+  @@index([visibility, startAt])
+  @@index([recurrenceId])
+}
+
+model CalendarAttendee {
+  id         String        @id @default(cuid())
+  eventId    String
+  event      CalendarEvent @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  userId     String?
+  email      String
+  name       String?
+  rsvpStatus String        @default("PENDING") // PENDING | ACCEPTED | DECLINED | TENTATIVE
+  updatedAt  DateTime      @updatedAt
+
+  @@unique([eventId, email])
+  @@index([userId])
+}
+
+model CalendarReminder {
+  id            String        @id @default(cuid())
+  eventId       String
+  event         CalendarEvent @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  userId        String
+  minutesBefore Int           @default(15)
+  channel       String        @default("IN_APP") // IN_APP | EMAIL | PUSH
+  escalated     Boolean       @default(false)
+  sentAt        DateTime?
+  idempotencyKey String       @unique
+  createdAt     DateTime      @default(now())
+
+  @@index([sentAt, eventId])
+  @@index([userId])
+}
+
+model CalendarFeedToken {
+  id        String    @id @default(cuid())
+  userId    String
+  scope     String    @default("USER") // USER | PROJECT | ORG
+  scopeId   String?
+  tokenHash String    @unique
+  label     String    @default("Personal Calendar Feed")
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+}
+
+model CalendarAnnouncementAck {
+  id        String        @id @default(cuid())
+  eventId   String
+  event     CalendarEvent @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  userId    String
+  ackedAt   DateTime      @default(now())
+
+  @@unique([eventId, userId])
+}
+
+model ExternalCalendarSub {
+  id        String    @id @default(cuid())
+  userId    String
+  label     String
+  feedUrl   String
+  etag      String?
+  syncToken String?
+  provider  String    @default("ICS") // ICS | GOOGLE | OUTLOOK | CALDAV
+  lastSyncAt DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
 }

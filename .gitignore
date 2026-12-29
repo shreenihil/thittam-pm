@@ -45,3 +45,8 @@ next-env.d.ts
 
 # uploads
 /uploads
+
+# Packaged deployment artifacts
+dist-managed/
+dist-static/
+thittam-managed-node.zip
