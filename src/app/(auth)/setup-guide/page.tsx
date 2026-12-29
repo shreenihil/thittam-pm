@@ -16,6 +16,7 @@ import {
   Wrench,
 } from 'lucide-react';
 import { BrandMark } from '@/components/ui/BrandMark';
+import { HostingWizardPanel } from '@/components/setup/HostingWizardPanel';
 import { copyTextSafely } from '@/lib/compat';
 
 type OsTab = 'mac' | 'windows' | 'linux';
@@ -189,6 +190,8 @@ export default function SetupGuidePage() {
             <CheckCircle2 size={14} /> <span>{notice}</span>
           </div>
         )}
+
+        <HostingWizardPanel />
 
         {/* Step 1: Choose */}
         <section className="glass-panel p-5 space-y-3">

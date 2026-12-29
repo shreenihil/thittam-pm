@@ -485,3 +485,33 @@ Quick glossary: **Server** = a computer that stays on · **Backend** = where you
    - Back up: `docker compose exec postgres pg_dump -U thittam thittam_pm > backup.sql`
    - Restore: `cat backup.sql | docker compose exec -T postgres psql -U thittam thittam_pm` (test this once a month!)
    - Update: `git pull && docker compose up -d --build`
+
+---
+
+## Host It (Per Provider)
+
+All provider facts, limits, and doc links live in `providers.json` (single source of truth).
+- **Hostinger / GoDaddy Managed Node.js & cPanel Node**: run `npm run package:managed && npm run verify:managed`, upload `thittam-managed-node.zip`, set `HOST_PROFILE=managed`, `DATABASE_URL`, and `CRON_SECRET`, and add the cron URLs shown in `/setup-guide` (`/api/cron/jobs`, `/api/cron/reminders`, `/api/cron/cleanup`).
+- **cPanel Shared Static Hosting**: run `npm run package:static`, upload `dist-static/` to `public_html`, edit `config.json` with your external backend URL, and verify with `/validator.html`.
+- **Hostinger VPS / GoDaddy VPS / Cloud VPS**: run `./scripts/install_cloud.sh` (Docker Compose + PostgreSQL + Caddy auto-HTTPS; add `--profile scale` for PgBouncer + Redis + `ulimit nofile: 65536`).
+- **Local PC**: run `./start.sh` (Mac/Linux) or `start.bat` (Windows).
+
+## Choose a Backend
+
+Compare capabilities and cost models in `/setup-guide` (reads `providers.json`):
+- **Built-in API (Recommended)**: PostgreSQL (VPS/scale), MySQL/MariaDB (managed hosts), or SQLite (local/small teams).
+- **Supabase**: migration & RLS pack in `docs/backends/supabase/001_rls_pack.sql`. *Free cloud projects pause after inactivity.*
+- **Appwrite**: document adapter (`src/lib/backends/adapters.ts`).
+- **PocketBase**: single-writer SQLite with WAL + `busy_timeout` + serialized write queue (`docs/backends/pocketbase/SETUP.md`).
+- **Firebase (Auth + Firestore)**: rules in `docs/backends/firebase/firestore.rules`, indexes in `firestore.indexes.json`, denormalized mapping in `DATA_MODEL.md`, and live read/write cost estimator in `/setup-guide`.
+- **Custom REST / GraphQL**: implements `docs/openapi-registration.yaml`.
+
+## Calendar & Feeds
+
+Open `/calendar` for unified tasks, milestones, meetings, org events, leave, holidays, and announcements (month/week/day/agenda/timeline views, DST-aware RFC 5545 `RRULE`/`EXDATE`/`RECURRENCE-ID`, RSVP with mandatory guard, deadline heatmap, overdue strip, and revocable SHA-256 ICS feeds via `/api/calendar/ics/[token]`). Optional Google/Outlook/CalDAV sync activates only when OAuth env keys are configured.
+
+## Capacity & Limits
+
+See `LOAD_REPORT.md` for measured local numbers and staging k6 scripts (`k6/load_1000vu.js`, `k6/spike_2x.js`, `k6/soak_30m.js`).
+- Realtime ladder: **WebSocket → SSE → jittered cursor long-poll** (`/api/realtime/poll`).
+- Run `npm run audit:themes`, `npm run scan:secrets`, `npm run verify:managed`, and `npm run test` before deploying.

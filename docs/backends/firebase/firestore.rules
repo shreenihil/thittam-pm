@@ -1,0 +1,938 @@
+rules_version = '2';
+
+// =============================================================================
+// Thittam PM — Cloud Firestore Security Rules (Multi-Tenant SaaS)
+// =============================================================================
+//
+// Authority & Tenant Isolation:
+//   - All access requires a verified Firebase Auth token with server-assigned
+//     custom claims set exclusively via Firebase Admin SDK:
+//       {
+//         "tenantId": "org_acme",          // required, non-empty string
+//         "role": "TEAM_LEAD",             // required, enum below
+//         "departmentId": "dept_eng"       // optional, recommended for HOD/TEAM_LEAD scoping
+//       }
+//   - Valid roles:
+//       ADMIN, HOD, TEAM_LEAD, EMPLOYEE, INTERN, HR, CONTRACTOR, CLIENT, VIEWER
+//   - Fail-closed department scoping:
+//       If `departmentId` custom claim is omitted, HOD and TEAM_LEAD fall back
+//       to explicit project/task/event membership or creator checks instead of
+//       receiving tenant-wide write access.
+//   - Privileged fields (`role`, `isAdmin`) are NEVER allowed in any client
+//     write allowlist. `tenantId` must always match both the document path and
+//     `request.auth.token.tenantId` on create and is strictly immutable on update.
+//   - Optimistic concurrency: every update to projects, tasks, and
+//     calendarEvents must increment `version` by exactly +1.
+//
+// =============================================================================
+// Assumed Data Model
+// =============================================================================
+//
+// Collection: tenants/{tenantId}/projects/{projectId}
+//   Required:
+//     - tenantId: string (1..128, == path tenantId & token claim, immutable)
+//     - title: string (1..200)
+//     - departmentId: string (1..128, only ADMIN may change on update)
+//     - status: enum [PENDING_APPROVAL, IN_PROGRESS, SUPPORT_REQUIRED, ON_HOLD,
+//                     COMPLETED, CANCELLED, REJECTED]
+//     - priority: enum [LOW, MEDIUM, HIGH, URGENT]
+//     - version: int (>= 1; == 1 on create; == prev + 1 on update)
+//     - memberIds: list (max 200 items, string UIDs)
+//     - createdById: string (1..128, == request.auth.uid on create, immutable)
+//     - createdAt: timestamp (== request.time on create, immutable)
+//     - updatedAt: timestamp (== request.time on create & update)
+//   Optional (nullable where appropriate):
+//     - projectNumber: string (1..64, immutable)
+//     - description: string (0..10000)
+//     - teamId: string (1..128) | null
+//     - approvalStage: enum [TEAM_LEAD, HOD, APPROVED] | null
+//     - pointOfContactId: string (1..128) | null
+//     - leadIds: list (max 25 items, only ADMIN/dept-HOD may set/change)
+//     - clientVisible: bool (only ADMIN/dept-HOD may set/change)
+//     - assignedDate: timestamp | null
+//     - dueDate: timestamp | null
+//     - timeOfAllocation: timestamp | null (server-stamped only; never client-writable)
+//     - teamLeadApprovedById: string (1..128) | null
+//     - teamLeadApprovedAt: timestamp | null
+//     - teamLeadApprovalNote: string (0..2000) | null
+//     - approvedById: string (1..128) | null
+//     - approvalNote: string (0..2000) | null
+//     - rejectionReason: string (0..2000) | null
+//     - supportRequiredNote: string (0..2000) | null
+//     - labels: list (max 20 items)
+//
+// Collection: tenants/{tenantId}/tasks/{taskId}
+//   Required:
+//     - tenantId: string (1..128, == path tenantId & token claim, immutable)
+//     - projectId: string (1..128, parent project must exist on create, immutable)
+//     - title: string (1..300)
+//     - status: enum [TODO, IN_PROGRESS, SUPPORT_REQUIRED, ON_HOLD, DONE, CANCELLED]
+//     - priority: enum [LOW, MEDIUM, HIGH, URGENT]
+//     - version: int (>= 1; == 1 on create; == prev + 1 on update)
+//     - createdById: string (1..128, == request.auth.uid on create, immutable)
+//     - createdAt: timestamp (== request.time on create, immutable)
+//     - updatedAt: timestamp (== request.time on create & update)
+//   Optional (nullable where appropriate):
+//     - taskNumber: string (1..64, immutable)
+//     - projectTitle: string (1..200) | null
+//     - departmentId: string (1..128) | null
+//     - description: string (0..10000) | null
+//     - boardRank: string (1..64) | null
+//     - assigneeId: string (1..128) | null
+//     - assigneeName: string (1..100) | null
+//     - memberIds: list (max 100 items)
+//     - startDate: timestamp | null
+//     - dueDate: timestamp | null
+//     - estimatedHours: number (0..10000) | null
+//     - labels: list (max 20 items)
+//     - subtaskCount: int (0..500)
+//     - subtaskDoneCount: int (0..500, <= subtaskCount when both present)
+//     - blockedByIds: list (max 50 items)
+//
+// Collection: tenants/{tenantId}/calendarEvents/{eventId}
+//   Required:
+//     - tenantId: string (1..128, == path tenantId & token claim, immutable)
+//     - title: string (1..200)
+//     - eventType: enum [MEETING, ORG_EVENT, LEAVE, HOLIDAY, ANNOUNCEMENT, DEADLINE]
+//     - visibility: enum [ORG, DEPARTMENT, PROJECT, PRIVATE, BUSY_ONLY]
+//     - mandatory: bool
+//     - createdById: string (1..128, == request.auth.uid on create, immutable)
+//     - startAt: timestamp
+//     - endAt: timestamp (>= startAt)
+//     - allDay: bool
+//     - timezone: string (1..64)
+//     - sequence: int (>= 0; == 0 on create; non-decreasing on update)
+//     - icsUid: string (1..255, immutable)
+//     - cancelled: bool (false on create)
+//     - version: int (>= 1; == 1 on create; == prev + 1 on update)
+//     - createdAt: timestamp (== request.time on create, immutable)
+//     - updatedAt: timestamp (== request.time on create & update)
+//   Optional (nullable where appropriate):
+//     - description: string (0..10000) | null
+//     - departmentId: string (1..128) | null
+//     - projectId: string (1..128) | null
+//     - attendeeIds: list (max 200 items)
+//     - rrule: string (1..500, RFC 5545 FREQ=...) | null
+//     - exdates: list (max 366 items) | null
+//     - recurrenceId: string (1..128) | null
+//     - originalStart: timestamp | null
+//     - meetingLink: string (http/https URL, 1..1024) | null
+//     - location: string (0..300) | null
+//
+// Collection: tenants/{tenantId}/aggregates/{docId}
+//   - Server-side only (Cloud Functions / Admin SDK). Zero client writes.
+//   - `dashboard`: readable by non-CLIENT tenant members.
+//   - Other aggregate documents: readable by ADMIN, HOD, HR within tenant.
+//
+// Collection: tenants/{tenantId}/auditLogs/{logId}
+//   - Append-only; readable by tenant ADMIN (and server Admin SDK); NEVER update/delete.
+//   - Note: If audit logging moves exclusively to Cloud Functions / Admin SDK,
+//     tighten `allow create` to `false`.
+//   Required:
+//     - tenantId: string (1..128, == path tenantId & token claim)
+//     - entityType: enum [project, task, calendar_event, user, support_request,
+//                         department, department_request, milestone, auth]
+//     - entityId: string (1..128)
+//     - action: string (1..64, ^[a-z0-9_.:-]+$)
+//     - actorId: string (1..128, == request.auth.uid)
+//     - createdAt: timestamp (== request.time)
+//   Optional:
+//     - seq: int (>= 1)
+//     - meta: string (0..4096) | null
+//     - prevHash: string (64 hex chars)
+//     - hash: string (64 hex chars)
+//
+// Query Alignment Notes (firestore.indexes.json):
+//   - tasks (tenantId, assigneeId, dueDate): allowed statically when
+//     `assigneeId == request.auth.uid` for any tenant member.
+//   - tasks (tenantId, projectId, status, boardRank): allowed directly for
+//     ADMIN/VIEWER; non-admin queries should include a single `projectId`
+//     (cached parent project lookup) or `memberIds array-contains uid`.
+//   - calendarEvents (tenantId, visibility, startAt): allowed statically when
+//     `visibility == 'ORG'` for all tenant members.
+//   - BUSY_ONLY and PRIVATE calendarEvents are restricted to ADMIN, creator,
+//     or listed attendeeIds to avoid leaking titles/descriptions/meetingLinks.
+//
+// =============================================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // -------------------------------------------------------------------------
+    // Core Auth, Tenant Isolation & RBAC Helpers
+    // -------------------------------------------------------------------------
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function validRoles() {
+      return [
+        'ADMIN', 'HOD', 'TEAM_LEAD', 'EMPLOYEE',
+        'INTERN', 'HR', 'CONTRACTOR', 'CLIENT', 'VIEWER'
+      ];
+    }
+
+    function isValidTenantClaim(tenantId) {
+      return isAuthenticated() &&
+             ('tenantId' in request.auth.token) &&
+             request.auth.token.tenantId is string &&
+             request.auth.token.tenantId.size() > 0 &&
+             request.auth.token.tenantId.size() <= 128 &&
+             request.auth.token.tenantId == tenantId;
+    }
+
+    function hasValidRoleClaim() {
+      return isAuthenticated() &&
+             ('role' in request.auth.token) &&
+             request.auth.token.role is string &&
+             request.auth.token.role in validRoles();
+    }
+
+    function isTenantMember(tenantId) {
+      return isValidTenantClaim(tenantId) && hasValidRoleClaim();
+    }
+
+    function userRole() {
+      return request.auth.token.role;
+    }
+
+    function isRole(role) {
+      return hasValidRoleClaim() && userRole() == role;
+    }
+
+    function isRoleIn(roles) {
+      return hasValidRoleClaim() && userRole() in roles;
+    }
+
+    function isTenantAdmin(tenantId) {
+      return isTenantMember(tenantId) && isRole('ADMIN');
+    }
+
+    function hasDepartmentMatch(departmentId) {
+      return ('departmentId' in request.auth.token) &&
+             request.auth.token.departmentId is string &&
+             request.auth.token.departmentId.size() > 0 &&
+             departmentId is string &&
+             request.auth.token.departmentId == departmentId;
+    }
+
+    // -------------------------------------------------------------------------
+    // Generic Schema, Type, Size & Concurrency Helpers
+    // -------------------------------------------------------------------------
+
+    function hasRequiredFields(data, fields) {
+      return data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(data, fields) {
+      return data.keys().hasOnly(fields);
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function onlyKeysChanged(fields) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(fields);
+    }
+
+    function isValidString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isOptionalString(data, field, minLen, maxLen) {
+      return !(field in data) ||
+             data[field] == null ||
+             isValidString(data[field], minLen, maxLen);
+    }
+
+    function isOptionalTimestamp(data, field) {
+      return !(field in data) ||
+             data[field] == null ||
+             data[field] is timestamp;
+    }
+
+    function isValidList(val, maxSize) {
+      return val is list && val.size() <= maxSize;
+    }
+
+    function isValidStringList(val, maxSize, maxItemLen) {
+      return isValidList(val, maxSize) &&
+             (val.size() == 0 || (val[0] is string && val[0].size() > 0 && val[0].size() <= maxItemLen));
+    }
+
+    function isOptionalStringList(data, field, maxSize, maxItemLen) {
+      return !(field in data) ||
+             data[field] == null ||
+             isValidStringList(data[field], maxSize, maxItemLen);
+    }
+
+    function isValidUrl(url) {
+      return url is string &&
+             url.size() >= 8 &&
+             url.size() <= 1024 &&
+             (url.matches('^https://.*') || url.matches('^http://.*'));
+    }
+
+    function isOptionalUrl(data, field) {
+      return !(field in data) ||
+             data[field] == null ||
+             isValidUrl(data[field]);
+    }
+
+    function isOptionalHexSha256(data, field) {
+      return !(field in data) ||
+             (data[field] is string && data[field].matches('^[a-fA-F0-9]{64}$'));
+    }
+
+    function isInitialVersion(data) {
+      return ('version' in data) && data.version is int && data.version == 1;
+    }
+
+    function isVersionIncremented() {
+      return ('version' in resource.data) &&
+             resource.data.version is int &&
+             ('version' in request.resource.data) &&
+             request.resource.data.version is int &&
+             request.resource.data.version == resource.data.version + 1;
+    }
+
+    function isValidOptionalRrule(data, field) {
+      return !(field in data) ||
+             data[field] == null ||
+             (data[field] is string &&
+              data[field].size() >= 1 &&
+              data[field].size() <= 500 &&
+              data[field].matches('^FREQ=(DAILY|WEEKLY|MONTHLY|YEARLY)(;.*)?$'));
+    }
+
+    // -------------------------------------------------------------------------
+    // Project Membership & Lookup Helpers
+    // -------------------------------------------------------------------------
+
+    function projectPath(tenantId, projectId) {
+      return /databases/$(database)/documents/tenants/$(tenantId)/projects/$(projectId);
+    }
+
+    function projectExists(tenantId, projectId) {
+      return projectId is string &&
+             projectId.size() > 0 &&
+             projectId.size() <= 128 &&
+             exists(projectPath(tenantId, projectId));
+    }
+
+    function isProjectLead(data) {
+      return isAuthenticated() &&
+             ('leadIds' in data) &&
+             data.leadIds is list &&
+             request.auth.uid in data.leadIds;
+    }
+
+    function isProjectParticipant(data) {
+      return isAuthenticated() && (
+        (('memberIds' in data) && data.memberIds is list && request.auth.uid in data.memberIds) ||
+        (('createdById' in data) && data.createdById == request.auth.uid) ||
+        (('pointOfContactId' in data) && data.pointOfContactId == request.auth.uid) ||
+        isProjectLead(data)
+      );
+    }
+
+    function canReadProjectData(tenantId, data) {
+      return isTenantMember(tenantId) && (
+        isRoleIn(['ADMIN', 'VIEWER']) ||
+        (isRoleIn(['HOD', 'TEAM_LEAD']) && (
+          hasDepartmentMatch(data.departmentId) || isProjectParticipant(data)
+        )) ||
+        (isRole('CLIENT') && (
+          (data.get('clientVisible', false) == true &&
+           ('memberIds' in data) && data.memberIds is list &&
+           request.auth.uid in data.memberIds) ||
+          data.createdById == request.auth.uid ||
+          data.pointOfContactId == request.auth.uid
+        )) ||
+        (isRoleIn(['EMPLOYEE', 'INTERN', 'HR', 'CONTRACTOR']) && isProjectParticipant(data))
+      );
+    }
+
+    function canReadProjectById(tenantId, projectId) {
+      return projectExists(tenantId, projectId) &&
+             canReadProjectData(tenantId, get(projectPath(tenantId, projectId)).data);
+    }
+
+    function isProjectMemberById(tenantId, projectId) {
+      return projectExists(tenantId, projectId) &&
+             isProjectParticipant(get(projectPath(tenantId, projectId)).data);
+    }
+
+    function isProjectLeadById(tenantId, projectId) {
+      return projectExists(tenantId, projectId) &&
+             isProjectLead(get(projectPath(tenantId, projectId)).data);
+    }
+
+    // -------------------------------------------------------------------------
+    // Domain Validator: Projects
+    // -------------------------------------------------------------------------
+
+    function validProjectStatuses() {
+      return [
+        'PENDING_APPROVAL', 'IN_PROGRESS', 'SUPPORT_REQUIRED',
+        'ON_HOLD', 'COMPLETED', 'CANCELLED', 'REJECTED'
+      ];
+    }
+
+    function validPriorities() {
+      return ['LOW', 'MEDIUM', 'HIGH', 'URGENT'];
+    }
+
+    function validApprovalStages() {
+      return ['TEAM_LEAD', 'HOD', 'APPROVED'];
+    }
+
+    function isValidProject(data, tenantId) {
+      let required = [
+        'tenantId', 'title', 'departmentId', 'status', 'priority',
+        'version', 'memberIds', 'createdById', 'createdAt', 'updatedAt'
+      ];
+      let allowed = [
+        'tenantId', 'projectNumber', 'title', 'description', 'departmentId',
+        'teamId', 'status', 'priority', 'approvalStage', 'version',
+        'pointOfContactId', 'createdById', 'memberIds', 'leadIds',
+        'clientVisible', 'assignedDate', 'dueDate', 'timeOfAllocation',
+        'teamLeadApprovedById', 'teamLeadApprovedAt', 'teamLeadApprovalNote',
+        'approvedById', 'approvalNote', 'rejectionReason',
+        'supportRequiredNote', 'labels', 'createdAt', 'updatedAt'
+      ];
+
+      return hasRequiredFields(data, required) &&
+             hasOnlyAllowedFields(data, allowed) &&
+             isValidString(data.tenantId, 1, 128) &&
+             data.tenantId == tenantId &&
+             isValidString(data.title, 1, 200) &&
+             isValidString(data.departmentId, 1, 128) &&
+             data.status in validProjectStatuses() &&
+             data.priority in validPriorities() &&
+             data.version is int && data.version >= 1 &&
+             isValidStringList(data.memberIds, 200, 128) &&
+             isValidString(data.createdById, 1, 128) &&
+             data.createdAt is timestamp &&
+             data.updatedAt is timestamp &&
+             isOptionalString(data, 'projectNumber', 1, 64) &&
+             isOptionalString(data, 'description', 0, 10000) &&
+             isOptionalString(data, 'teamId', 1, 128) &&
+             (!('approvalStage' in data) || data.approvalStage == null || data.approvalStage in validApprovalStages()) &&
+             isOptionalString(data, 'pointOfContactId', 1, 128) &&
+             isOptionalStringList(data, 'leadIds', 25, 128) &&
+             (!('clientVisible' in data) || data.clientVisible is bool) &&
+             isOptionalTimestamp(data, 'assignedDate') &&
+             isOptionalTimestamp(data, 'dueDate') &&
+             isOptionalTimestamp(data, 'timeOfAllocation') &&
+             isOptionalString(data, 'teamLeadApprovedById', 1, 128) &&
+             isOptionalTimestamp(data, 'teamLeadApprovedAt') &&
+             isOptionalString(data, 'teamLeadApprovalNote', 0, 2000) &&
+             isOptionalString(data, 'approvedById', 1, 128) &&
+             isOptionalString(data, 'approvalNote', 0, 2000) &&
+             isOptionalString(data, 'rejectionReason', 0, 2000) &&
+             isOptionalString(data, 'supportRequiredNote', 0, 2000) &&
+             isOptionalStringList(data, 'labels', 20, 64);
+    }
+
+    function isValidProjectStatusTransition(oldStatus, newStatus, isApprover) {
+      return oldStatus == newStatus ||
+             (oldStatus == 'PENDING_APPROVAL' && isApprover &&
+               newStatus in ['IN_PROGRESS', 'REJECTED', 'CANCELLED', 'ON_HOLD']) ||
+             (oldStatus == 'IN_PROGRESS' &&
+               newStatus in ['SUPPORT_REQUIRED', 'ON_HOLD', 'COMPLETED', 'CANCELLED']) ||
+             (oldStatus == 'SUPPORT_REQUIRED' &&
+               newStatus in ['IN_PROGRESS', 'ON_HOLD', 'COMPLETED', 'CANCELLED']) ||
+             (oldStatus == 'ON_HOLD' &&
+               newStatus in ['IN_PROGRESS', 'SUPPORT_REQUIRED', 'CANCELLED']) ||
+             (oldStatus in ['COMPLETED', 'CANCELLED', 'REJECTED'] && isApprover &&
+               newStatus in ['IN_PROGRESS', 'PENDING_APPROVAL']);
+    }
+
+    function noProjectApprovalFieldsOnCreate(data) {
+      return data.get('clientVisible', false) == false &&
+             (!('leadIds' in data) || data.leadIds == null || data.leadIds.size() == 0) &&
+             (!('approvedById' in data) || data.approvedById == null) &&
+             (!('approvalNote' in data) || data.approvalNote == null) &&
+             (!('teamLeadApprovedById' in data) || data.teamLeadApprovedById == null) &&
+             (!('teamLeadApprovedAt' in data) || data.teamLeadApprovedAt == null) &&
+             (!('teamLeadApprovalNote' in data) || data.teamLeadApprovalNote == null) &&
+             (!('rejectionReason' in data) || data.rejectionReason == null);
+    }
+
+    function canCreateProject(tenantId, data) {
+      let commonCreate =
+        isTenantMember(tenantId) &&
+        isValidProject(data, tenantId) &&
+        isInitialVersion(data) &&
+        data.createdById == request.auth.uid &&
+        data.createdAt == request.time &&
+        data.updatedAt == request.time &&
+        (!('timeOfAllocation' in data) || data.timeOfAllocation == null);
+
+      return commonCreate && (
+        isRole('ADMIN') ||
+        (isRole('HOD') && hasDepartmentMatch(data.departmentId)) ||
+        (isRoleIn(['HOD', 'TEAM_LEAD', 'EMPLOYEE', 'INTERN', 'HR']) &&
+          data.status == 'PENDING_APPROVAL' &&
+          (!('approvalStage' in data) || data.approvalStage == null || data.approvalStage in ['TEAM_LEAD', 'HOD']) &&
+          noProjectApprovalFieldsOnCreate(data))
+      );
+    }
+
+    function canUpdateProject(tenantId) {
+      let immutableFields = [
+        'tenantId', 'projectNumber', 'createdById', 'createdAt', 'timeOfAllocation'
+      ];
+      let oldDept = resource.data.departmentId;
+      let isAdmin = isRole('ADMIN');
+      let isDeptHod = isRole('HOD') && hasDepartmentMatch(oldDept);
+      let isDeptTeamLead = isRole('TEAM_LEAD') && hasDepartmentMatch(oldDept);
+      let isLead = isProjectLead(resource.data);
+      let isApprover = isAdmin || isDeptHod;
+      let commonUpdate =
+        isTenantMember(tenantId) &&
+        isValidProject(request.resource.data, tenantId) &&
+        isVersionIncremented() &&
+        request.resource.data.updatedAt == request.time &&
+        areImmutableFieldsUnchanged(immutableFields) &&
+        isValidProjectStatusTransition(resource.data.status, request.resource.data.status, isApprover);
+
+      return commonUpdate && (
+        isAdmin ||
+        (isDeptHod && areImmutableFieldsUnchanged(['departmentId'])) ||
+        (isDeptTeamLead &&
+          areImmutableFieldsUnchanged([
+            'departmentId', 'clientVisible', 'leadIds',
+            'approvedById', 'approvalNote', 'rejectionReason'
+          ]) &&
+          (
+            areImmutableFieldsUnchanged([
+              'approvalStage', 'teamLeadApprovedById', 'teamLeadApprovedAt', 'teamLeadApprovalNote'
+            ]) ||
+            (resource.data.get('approvalStage', null) == 'TEAM_LEAD' &&
+              request.resource.data.approvalStage == 'HOD' &&
+              request.resource.data.teamLeadApprovedById == request.auth.uid &&
+              request.resource.data.teamLeadApprovedAt == request.time)
+          )) ||
+        (isLead &&
+          !isRoleIn(['CLIENT', 'VIEWER']) &&
+          onlyKeysChanged([
+            'title', 'description', 'status', 'priority', 'dueDate',
+            'assignedDate', 'pointOfContactId', 'memberIds', 'labels',
+            'supportRequiredNote', 'version', 'updatedAt'
+          ]))
+      );
+    }
+
+    // -------------------------------------------------------------------------
+    // Domain Validator: Tasks
+    // -------------------------------------------------------------------------
+
+    function validTaskStatuses() {
+      return [
+        'TODO', 'IN_PROGRESS', 'SUPPORT_REQUIRED',
+        'ON_HOLD', 'DONE', 'CANCELLED'
+      ];
+    }
+
+    function isValidTask(data, tenantId) {
+      let required = [
+        'tenantId', 'projectId', 'title', 'status', 'priority',
+        'version', 'createdById', 'createdAt', 'updatedAt'
+      ];
+      let allowed = [
+        'tenantId', 'taskNumber', 'projectId', 'projectTitle', 'departmentId',
+        'title', 'description', 'status', 'priority', 'version', 'boardRank',
+        'assigneeId', 'assigneeName', 'memberIds', 'startDate', 'dueDate',
+        'estimatedHours', 'labels', 'subtaskCount', 'subtaskDoneCount',
+        'blockedByIds', 'createdById', 'createdAt', 'updatedAt'
+      ];
+      let countsValid =
+        (!('subtaskCount' in data) || (data.subtaskCount is int && data.subtaskCount >= 0 && data.subtaskCount <= 500)) &&
+        (!('subtaskDoneCount' in data) || (data.subtaskDoneCount is int && data.subtaskDoneCount >= 0 && data.subtaskDoneCount <= 500)) &&
+        (!('subtaskCount' in data) || !('subtaskDoneCount' in data) || data.subtaskDoneCount <= data.subtaskCount);
+
+      return hasRequiredFields(data, required) &&
+             hasOnlyAllowedFields(data, allowed) &&
+             isValidString(data.tenantId, 1, 128) &&
+             data.tenantId == tenantId &&
+             isValidString(data.projectId, 1, 128) &&
+             isValidString(data.title, 1, 300) &&
+             data.status in validTaskStatuses() &&
+             data.priority in validPriorities() &&
+             data.version is int && data.version >= 1 &&
+             isValidString(data.createdById, 1, 128) &&
+             data.createdAt is timestamp &&
+             data.updatedAt is timestamp &&
+             isOptionalString(data, 'taskNumber', 1, 64) &&
+             isOptionalString(data, 'projectTitle', 1, 200) &&
+             isOptionalString(data, 'departmentId', 1, 128) &&
+             isOptionalString(data, 'description', 0, 10000) &&
+             isOptionalString(data, 'boardRank', 1, 64) &&
+             isOptionalString(data, 'assigneeId', 1, 128) &&
+             isOptionalString(data, 'assigneeName', 1, 100) &&
+             isOptionalStringList(data, 'memberIds', 100, 128) &&
+             isOptionalTimestamp(data, 'startDate') &&
+             isOptionalTimestamp(data, 'dueDate') &&
+             (!('estimatedHours' in data) || data.estimatedHours == null ||
+               (data.estimatedHours is number && data.estimatedHours >= 0 && data.estimatedHours <= 10000)) &&
+             isOptionalStringList(data, 'labels', 20, 64) &&
+             isOptionalStringList(data, 'blockedByIds', 50, 128) &&
+             countsValid;
+    }
+
+    function isTaskParticipant(data) {
+      return isAuthenticated() && (
+        (('assigneeId' in data) && data.assigneeId == request.auth.uid) ||
+        (('createdById' in data) && data.createdById == request.auth.uid) ||
+        (('memberIds' in data) && data.memberIds is list && request.auth.uid in data.memberIds)
+      );
+    }
+
+    function isTaskManager(tenantId, data) {
+      return isTenantMember(tenantId) && (
+        isRole('ADMIN') ||
+        (isRoleIn(['HOD', 'TEAM_LEAD']) && hasDepartmentMatch(data.get('departmentId', null))) ||
+        (!isRoleIn(['CLIENT', 'VIEWER']) && isProjectLeadById(tenantId, data.projectId))
+      );
+    }
+
+    function isValidTaskStatusTransition(oldStatus, newStatus, isManager) {
+      return oldStatus == newStatus ||
+             (oldStatus == 'TODO' && (
+               newStatus in ['IN_PROGRESS', 'SUPPORT_REQUIRED', 'ON_HOLD'] ||
+               (isManager && newStatus in ['DONE', 'CANCELLED'])
+             )) ||
+             (oldStatus == 'IN_PROGRESS' && (
+               newStatus in ['TODO', 'SUPPORT_REQUIRED', 'ON_HOLD', 'DONE'] ||
+               (isManager && newStatus == 'CANCELLED')
+             )) ||
+             (oldStatus == 'SUPPORT_REQUIRED' && (
+               newStatus in ['TODO', 'IN_PROGRESS', 'ON_HOLD', 'DONE'] ||
+               (isManager && newStatus == 'CANCELLED')
+             )) ||
+             (oldStatus == 'ON_HOLD' && (
+               newStatus in ['TODO', 'IN_PROGRESS', 'SUPPORT_REQUIRED'] ||
+               (isManager && newStatus == 'CANCELLED')
+             )) ||
+             (oldStatus == 'DONE' && isManager && newStatus in ['IN_PROGRESS', 'TODO']) ||
+             (oldStatus == 'CANCELLED' && isManager && newStatus == 'TODO');
+    }
+
+    // -------------------------------------------------------------------------
+    // Domain Validator: Calendar Events
+    // -------------------------------------------------------------------------
+
+    function validEventTypes() {
+      return ['MEETING', 'ORG_EVENT', 'LEAVE', 'HOLIDAY', 'ANNOUNCEMENT', 'DEADLINE'];
+    }
+
+    function validEventVisibilities() {
+      return ['ORG', 'DEPARTMENT', 'PROJECT', 'PRIVATE', 'BUSY_ONLY'];
+    }
+
+    function isValidCalendarEvent(data, tenantId) {
+      let required = [
+        'tenantId', 'title', 'eventType', 'visibility', 'mandatory',
+        'createdById', 'startAt', 'endAt', 'allDay', 'timezone',
+        'sequence', 'icsUid', 'cancelled', 'version', 'createdAt', 'updatedAt'
+      ];
+      let allowed = [
+        'tenantId', 'title', 'description', 'eventType', 'visibility',
+        'mandatory', 'departmentId', 'projectId', 'createdById',
+        'attendeeIds', 'startAt', 'endAt', 'allDay', 'timezone',
+        'rrule', 'exdates', 'recurrenceId', 'originalStart',
+        'meetingLink', 'location', 'sequence', 'icsUid', 'cancelled',
+        'version', 'createdAt', 'updatedAt'
+      ];
+
+      return hasRequiredFields(data, required) &&
+             hasOnlyAllowedFields(data, allowed) &&
+             isValidString(data.tenantId, 1, 128) &&
+             data.tenantId == tenantId &&
+             isValidString(data.title, 1, 200) &&
+             data.eventType in validEventTypes() &&
+             data.visibility in validEventVisibilities() &&
+             data.mandatory is bool &&
+             isValidString(data.createdById, 1, 128) &&
+             data.startAt is timestamp &&
+             data.endAt is timestamp &&
+             data.endAt >= data.startAt &&
+             data.allDay is bool &&
+             isValidString(data.timezone, 1, 64) &&
+             data.sequence is int && data.sequence >= 0 &&
+             isValidString(data.icsUid, 1, 255) &&
+             data.cancelled is bool &&
+             data.version is int && data.version >= 1 &&
+             data.createdAt is timestamp &&
+             data.updatedAt is timestamp &&
+             isOptionalString(data, 'description', 0, 10000) &&
+             isOptionalString(data, 'departmentId', 1, 128) &&
+             isOptionalString(data, 'projectId', 1, 128) &&
+             isOptionalStringList(data, 'attendeeIds', 200, 128) &&
+             isValidOptionalRrule(data, 'rrule') &&
+             isOptionalStringList(data, 'exdates', 366, 64) &&
+             isOptionalString(data, 'recurrenceId', 1, 128) &&
+             isOptionalTimestamp(data, 'originalStart') &&
+             isOptionalUrl(data, 'meetingLink') &&
+             isOptionalString(data, 'location', 0, 300);
+    }
+
+    function isEventParticipant(data) {
+      return isAuthenticated() && (
+        (('createdById' in data) && data.createdById == request.auth.uid) ||
+        (('attendeeIds' in data) && data.attendeeIds is list && request.auth.uid in data.attendeeIds)
+      );
+    }
+
+    function isOrgEventPublisher() {
+      return isRoleIn(['ADMIN', 'HR', 'HOD']);
+    }
+
+    function isPrivilegedEventSpec(data) {
+      return data.visibility == 'ORG' ||
+             data.mandatory == true ||
+             data.eventType in ['ORG_EVENT', 'HOLIDAY', 'ANNOUNCEMENT'];
+    }
+
+    function canAuthorizeEventSpec(tenantId, data) {
+      return (!isPrivilegedEventSpec(data) || isOrgEventPublisher()) &&
+             (data.visibility != 'DEPARTMENT' || (
+               isRoleIn(['ADMIN', 'HR']) ||
+               (isRoleIn(['HOD', 'TEAM_LEAD']) && hasDepartmentMatch(data.get('departmentId', null)))
+             )) &&
+             (data.visibility != 'PROJECT' || (
+               data.get('projectId', null) is string &&
+               (isRole('ADMIN') || isProjectMemberById(tenantId, data.projectId))
+             ));
+    }
+
+    // -------------------------------------------------------------------------
+    // Domain Validator: Audit Logs (Append-Only)
+    // -------------------------------------------------------------------------
+
+    function validAuditEntityTypes() {
+      return [
+        'project', 'task', 'calendar_event', 'user', 'support_request',
+        'department', 'department_request', 'milestone', 'auth'
+      ];
+    }
+
+    function isValidAuditLog(data, tenantId) {
+      let required = [
+        'tenantId', 'entityType', 'entityId', 'action', 'actorId', 'createdAt'
+      ];
+      let allowed = [
+        'tenantId', 'seq', 'entityType', 'entityId', 'action',
+        'actorId', 'meta', 'prevHash', 'hash', 'createdAt'
+      ];
+
+      return hasRequiredFields(data, required) &&
+             hasOnlyAllowedFields(data, allowed) &&
+             isValidString(data.tenantId, 1, 128) &&
+             data.tenantId == tenantId &&
+             data.entityType in validAuditEntityTypes() &&
+             isValidString(data.entityId, 1, 128) &&
+             isValidString(data.action, 1, 64) &&
+             data.action.matches('^[a-z0-9_.:-]+$') &&
+             isValidString(data.actorId, 1, 128) &&
+             data.actorId == request.auth.uid &&
+             data.createdAt is timestamp &&
+             data.createdAt == request.time &&
+             (!('seq' in data) || (data.seq is int && data.seq >= 1)) &&
+             isOptionalString(data, 'meta', 0, 4096) &&
+             isOptionalHexSha256(data, 'prevHash') &&
+             isOptionalHexSha256(data, 'hash');
+    }
+
+    // =========================================================================
+    // Tenant Collections
+    // =========================================================================
+
+    match /tenants/{tenantId} {
+      // Tenant root metadata document is server-managed only.
+      allow read, write: if false;
+
+      // -----------------------------------------------------------------------
+      // Projects
+      // -----------------------------------------------------------------------
+      match /projects/{projectId} {
+        allow read: if canReadProjectData(tenantId, resource.data);
+
+        allow create: if canCreateProject(tenantId, request.resource.data);
+
+        allow update: if canUpdateProject(tenantId);
+
+        allow delete: if isTenantMember(tenantId) && (
+          isRole('ADMIN') ||
+          (isRole('HOD') && hasDepartmentMatch(resource.data.departmentId))
+        );
+      }
+
+      // -----------------------------------------------------------------------
+      // Tasks
+      // -----------------------------------------------------------------------
+      match /tasks/{taskId} {
+        allow read: if isTenantMember(tenantId) && (
+          isRoleIn(['ADMIN', 'VIEWER']) ||
+          (isRoleIn(['HOD', 'TEAM_LEAD']) && (
+            hasDepartmentMatch(resource.data.get('departmentId', null)) ||
+            isTaskParticipant(resource.data) ||
+            canReadProjectById(tenantId, resource.data.projectId)
+          )) ||
+          (isRoleIn(['EMPLOYEE', 'INTERN', 'HR', 'CONTRACTOR', 'CLIENT']) && (
+            isTaskParticipant(resource.data) ||
+            canReadProjectById(tenantId, resource.data.projectId)
+          ))
+        );
+
+        allow create: if isTenantMember(tenantId) &&
+                         !isRoleIn(['CLIENT', 'VIEWER']) &&
+                         isValidTask(request.resource.data, tenantId) &&
+                         isInitialVersion(request.resource.data) &&
+                         request.resource.data.createdById == request.auth.uid &&
+                         request.resource.data.createdAt == request.time &&
+                         request.resource.data.updatedAt == request.time &&
+                         request.resource.data.status in [
+                           'TODO', 'IN_PROGRESS', 'SUPPORT_REQUIRED', 'ON_HOLD'
+                         ] &&
+                         projectExists(tenantId, request.resource.data.projectId) &&
+                         (request.resource.data.get('departmentId', null) == null ||
+                          request.resource.data.departmentId == get(projectPath(tenantId, request.resource.data.projectId)).data.departmentId) &&
+                         (
+                           isRole('ADMIN') ||
+                           (isRoleIn(['HOD', 'TEAM_LEAD']) && (
+                             hasDepartmentMatch(request.resource.data.get('departmentId', null)) ||
+                             isProjectMemberById(tenantId, request.resource.data.projectId)
+                           )) ||
+                           isProjectLeadById(tenantId, request.resource.data.projectId)
+                         );
+
+        allow update: if isTenantMember(tenantId) &&
+                         !isRoleIn(['CLIENT', 'VIEWER']) &&
+                         isValidTask(request.resource.data, tenantId) &&
+                         isVersionIncremented() &&
+                         request.resource.data.updatedAt == request.time &&
+                         areImmutableFieldsUnchanged([
+                           'tenantId', 'projectId', 'taskNumber', 'createdById', 'createdAt'
+                         ]) &&
+                         (
+                           (isTaskManager(tenantId, resource.data) &&
+                             (isRole('ADMIN') || areImmutableFieldsUnchanged(['departmentId'])) &&
+                             isValidTaskStatusTransition(
+                               resource.data.status, request.resource.data.status, true
+                             )) ||
+                           (resource.data.get('assigneeId', null) == request.auth.uid &&
+                             onlyKeysChanged([
+                               'status', 'boardRank', 'description', 'estimatedHours',
+                               'subtaskCount', 'subtaskDoneCount', 'version', 'updatedAt'
+                             ]) &&
+                             isValidTaskStatusTransition(
+                               resource.data.status, request.resource.data.status, false
+                             ))
+                         );
+
+        allow delete: if isTaskManager(tenantId, resource.data);
+      }
+
+      // -----------------------------------------------------------------------
+      // Calendar Events
+      // -----------------------------------------------------------------------
+      match /calendarEvents/{eventId} {
+        allow read: if isTenantMember(tenantId) && (
+          isRole('ADMIN') ||
+          resource.data.visibility == 'ORG' ||
+          (resource.data.visibility == 'DEPARTMENT' && (
+            hasDepartmentMatch(resource.data.get('departmentId', null)) ||
+            isEventParticipant(resource.data)
+          )) ||
+          (resource.data.visibility == 'PROJECT' && (
+            isEventParticipant(resource.data) ||
+            (resource.data.get('projectId', null) is string &&
+             canReadProjectById(tenantId, resource.data.projectId))
+          )) ||
+          (resource.data.visibility in ['PRIVATE', 'BUSY_ONLY'] &&
+            isEventParticipant(resource.data))
+        );
+
+        allow create: if isTenantMember(tenantId) &&
+                         !isRoleIn(['CLIENT', 'VIEWER']) &&
+                         isValidCalendarEvent(request.resource.data, tenantId) &&
+                         isInitialVersion(request.resource.data) &&
+                         request.resource.data.sequence == 0 &&
+                         request.resource.data.cancelled == false &&
+                         request.resource.data.createdById == request.auth.uid &&
+                         request.resource.data.createdAt == request.time &&
+                         request.resource.data.updatedAt == request.time &&
+                         canAuthorizeEventSpec(tenantId, request.resource.data);
+
+        allow update: if isTenantMember(tenantId) &&
+                         !isRoleIn(['CLIENT', 'VIEWER']) &&
+                         isValidCalendarEvent(request.resource.data, tenantId) &&
+                         isVersionIncremented() &&
+                         request.resource.data.sequence >= resource.data.sequence &&
+                         request.resource.data.updatedAt == request.time &&
+                         areImmutableFieldsUnchanged([
+                           'tenantId', 'createdById', 'icsUid', 'createdAt'
+                         ]) &&
+                         (
+                           isRole('ADMIN') ||
+                           (resource.data.createdById == request.auth.uid &&
+                             canAuthorizeEventSpec(tenantId, request.resource.data)) ||
+                           (isOrgEventPublisher() &&
+                             resource.data.visibility == 'ORG' &&
+                             canAuthorizeEventSpec(tenantId, request.resource.data)) ||
+                           (isRole('HOD') &&
+                             resource.data.visibility == 'DEPARTMENT' &&
+                             hasDepartmentMatch(resource.data.get('departmentId', null)) &&
+                             canAuthorizeEventSpec(tenantId, request.resource.data))
+                         );
+
+        allow delete: if isTenantMember(tenantId) &&
+                         !isRoleIn(['CLIENT', 'VIEWER']) && (
+          isRole('ADMIN') ||
+          resource.data.createdById == request.auth.uid ||
+          (isRole('HOD') &&
+            resource.data.visibility == 'DEPARTMENT' &&
+            hasDepartmentMatch(resource.data.get('departmentId', null)))
+        );
+      }
+
+      // -----------------------------------------------------------------------
+      // Aggregates (Server-Side Read-Only Dashboards)
+      // -----------------------------------------------------------------------
+      match /aggregates/{docId} {
+        allow read: if isTenantMember(tenantId) && (
+          (docId == 'dashboard' && !isRole('CLIENT')) ||
+          isRoleIn(['ADMIN', 'HOD', 'HR'])
+        );
+
+        // Strictly updated server-side via Cloud Functions / Admin SDK only.
+        allow create, update, delete: if false;
+      }
+
+      // -----------------------------------------------------------------------
+      // Audit Logs (Append-Only; Admin/Server Read; Never Update or Delete)
+      // -----------------------------------------------------------------------
+      match /auditLogs/{logId} {
+        allow read: if isTenantAdmin(tenantId);
+
+        allow create: if isTenantMember(tenantId) &&
+                         !isRole('VIEWER') &&
+                         isValidAuditLog(request.resource.data, tenantId);
+
+        allow update, delete: if false;
+      }
+    }
+
+    // =========================================================================
+    // Default Deny — Block All Unmatched Paths
+    // =========================================================================
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
